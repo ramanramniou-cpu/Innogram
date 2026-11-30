@@ -13,6 +13,7 @@ out/
 .turbo/
 .out/
 .storybook-out/
+*.tsbuildinfo
 
 # Environment variables
 .env
