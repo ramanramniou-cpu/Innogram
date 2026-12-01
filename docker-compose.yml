@@ -1,6 +1,18 @@
 version: "3.8"
 
 services:
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_container
+    restart: always
+    ports:
+      - "8000:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: user@domain.com
+      PGADMIN_DEFAULT_PASSWORD: your_password
+    networks:
+      - inno-network
+
   postgres:
     image: postgres:15
     container_name: inno-postgres
