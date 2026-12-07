@@ -5,7 +5,6 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     globals: true,
-    root: './',
-    include: ['**/*.e2e-spec.ts'],
+    root: import.meta.dirname,
   },
 });

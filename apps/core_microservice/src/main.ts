@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module.js';
+import { AppModule, ObserveInstrument } from '@/app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
@@ -11,4 +11,10 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-await bootstrap();
+
+try {
+  await bootstrap();
+} catch (error) {
+  console.error('Application failed to start:', error);
+  process.exit(1);
+}

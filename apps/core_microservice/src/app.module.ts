@@ -4,8 +4,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { createObserveModule } from '@nestjs/observe';
 
-import { PostsModule } from './posts/posts.module.js';
-import { UsersModule } from './users/users.module.js';
+import { PostsModule } from '@/posts/posts.module.js';
+// import { UsersModule } from '@/users/users.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -39,7 +39,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     PostsModule,
-    UsersModule,
+    // UsersModule,
   ],
   controllers: [],
   providers: [],

@@ -7,13 +7,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import _ from 'lodash';
 
+// import UserEntity from '@/users/user.entity.js';
+import { S3Service } from '@/common/services/s3.service.js';
+
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { EditPostDto } from './dto/edit-post.dto.js';
 
 import PostEntity from './post.entity.js';
-import { S3Service } from '../common/services/s3.service.js';
 import { filesLimit } from './posts.constants.js';
-// import UserEntity from '../users/user.entity.js';
 
 @Injectable()
 export class PostsService {
