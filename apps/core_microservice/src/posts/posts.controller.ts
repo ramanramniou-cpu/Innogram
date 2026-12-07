@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Put,
@@ -12,9 +13,11 @@ import {
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
-import { PostsService } from './posts.service.js';
+import { PaginationDto } from './dto/pagination.dto.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { EditPostDto } from './dto/edit-post.dto.js';
+
+import { PostsService } from './posts.service.js';
 import { filesLimit, getPostParseFilePipe } from './posts.constants.js';
 
 @Controller('posts')
@@ -22,17 +25,17 @@ export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Get()
-  find(@Query('take') take: number, @Query('skip') skip: number) {
-    return this.postsService.find({ take, skip });
+  find(@Query() paginationDto: PaginationDto) {
+    return this.postsService.find(paginationDto);
   }
 
   @Patch('/delete/:id')
-  delete(@Param('id') id: string) {
+  delete(@Param('id', ParseUUIDPipe) id: string) {
     return this.postsService.delete(id);
   }
 
   @Patch('/archive/:id')
-  archive(@Param('id') id: string) {
+  archive(@Param('id', ParseUUIDPipe) id: string) {
     return this.postsService.archive(id);
   }
 
@@ -48,7 +51,7 @@ export class PostsController {
   @Put(':id')
   @UseInterceptors(FilesInterceptor('files', filesLimit))
   edit(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @UploadedFiles(getPostParseFilePipe({ fileIsRequired: false }))
     files: Express.Multer.File[],
     @Body() body: EditPostDto,

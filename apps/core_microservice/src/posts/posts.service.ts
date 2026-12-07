@@ -58,19 +58,28 @@ export class PostsService {
   ): Promise<PostEntity> {
     const post = await this.postRepository.findOneBy({ id });
 
+    if (!post) throw new NotFoundException(`Post ${id} not found`);
+
     const isFilesNumberExceeded =
-      _.size(post?.mediaFiles) -
+      _.size(post.mediaFiles) -
         _.size(body.mediaFilesToDelete) +
         _.size(files) >
       filesLimit;
-
-    if (!post) throw new NotFoundException(`Post ${id} not found`);
 
     if (isFilesNumberExceeded) {
       throw new BadRequestException(
         `Maximum limit of ${filesLimit} files exceeded.`,
       );
     }
+
+    const isAllFilesBelongToPost = _.every(body.mediaFilesToDelete, (i) =>
+      _.includes(post?.mediaFiles, i),
+    );
+
+    if (!isAllFilesBelongToPost)
+      throw new BadRequestException(
+        `Some deleting files not belong to this post`,
+      );
 
     const mediaFiles = await Promise.all(
       files.map(async (file) => {
