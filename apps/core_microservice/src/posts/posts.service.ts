@@ -1,30 +1,123 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import _ from 'lodash';
 
 import { CreatePostDto } from './dto/create-post.dto.js';
+import { EditPostDto } from './dto/edit-post.dto.js';
 
 import PostEntity from './post.entity.js';
-
-export interface Post {
-  id: number;
-  title: string;
-  content: string;
-  authorId?: number;
-}
+import { S3Service } from '../common/services/s3.service.js';
+import { filesLimit } from './posts.constants.js';
+// import UserEntity from '../users/user.entity.js';
 
 @Injectable()
 export class PostsService {
   constructor(
+    // @InjectRepository(UserEntity)
+    // private readonly userRepository: Repository<UserEntity>,
     @InjectRepository(PostEntity)
-    private readonly postRepository: Repository<Post>,
+    private readonly postRepository: Repository<PostEntity>,
+    private readonly s3Service: S3Service,
   ) {}
 
-  async create(createPostDto: any): Promise<PostEntity[]> {
-    return await this.postRepository.save(createPostDto);
+  async create(
+    body: CreatePostDto,
+    files: Express.Multer.File[],
+  ): Promise<PostEntity> {
+    // const user = await this.userRepository.findOneBy({ id: body.userId });
+
+    // if (!user) throw new NotFoundException(`User ${body.userId} not found`);
+
+    const mediaFiles = await Promise.all(
+      files.map(async (file) => {
+        const uniqueId = crypto.randomUUID();
+
+        await this.s3Service.uploadFile(uniqueId, file.buffer, file.mimetype);
+
+        return uniqueId;
+      }),
+    );
+
+    return await this.postRepository.save({
+      content: body.content,
+      // userId: user,
+      mediaFiles,
+    });
   }
 
-  async findAll(): Promise<PostEntity[]> {
-    return await this.postRepository.find();
+  async edit(
+    body: EditPostDto,
+    files: Express.Multer.File[],
+    id: string,
+  ): Promise<PostEntity> {
+    const post = await this.postRepository.findOneBy({ id });
+
+    const isFilesNumberExceeded =
+      _.size(post?.mediaFiles) -
+        _.size(body.mediaFilesToDelete) +
+        _.size(files) >
+      filesLimit;
+
+    if (!post) throw new NotFoundException(`Post ${id} not found`);
+
+    if (isFilesNumberExceeded) {
+      throw new BadRequestException(
+        `Maximum limit of ${filesLimit} files exceeded.`,
+      );
+    }
+
+    const mediaFiles = await Promise.all(
+      files.map(async (file) => {
+        const uniqueId = crypto.randomUUID();
+
+        await this.s3Service.uploadFile(uniqueId, file.buffer, file.mimetype);
+
+        return uniqueId;
+      }),
+    );
+
+    return await this.postRepository.save({
+      id,
+      content: body.content,
+      mediaFiles: _.difference(
+        post?.mediaFiles,
+        body.mediaFilesToDelete ?? [],
+      ).concat(mediaFiles),
+    });
+  }
+
+  async find({ skip = 0, take = 10 }): Promise<PostEntity[]> {
+    return await this.postRepository.find({
+      order: { updatedAt: 'DESC' },
+      skip,
+      take,
+    });
+  }
+
+  async delete(id: string): Promise<PostEntity> {
+    const post = await this.postRepository.findOneBy({ id });
+
+    if (!post) throw new NotFoundException(`Post ${id} not found`);
+
+    return await this.postRepository.save({
+      ...post,
+      isDeleted: !post.isDeleted,
+    });
+  }
+
+  async archive(id: string): Promise<PostEntity> {
+    const post = await this.postRepository.findOneBy({ id });
+
+    if (!post) throw new NotFoundException(`Post ${id} not found`);
+
+    return await this.postRepository.save({
+      ...post,
+      isArchived: !post.isArchived,
+    });
   }
 }

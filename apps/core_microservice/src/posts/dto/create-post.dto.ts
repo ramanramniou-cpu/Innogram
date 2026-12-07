@@ -1,15 +1,11 @@
-import { IsString, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, IsUUID } from 'class-validator';
 
 export class CreatePostDto {
   @IsString()
   @IsNotEmpty()
-  title: string;
-
-  @IsString()
-  @IsNotEmpty()
   content: string;
 
-  @IsNumber()
-  @IsOptional()
-  authorId?: number;
+  @IsUUID()
+  @IsNotEmpty()
+  userId: string;
 }

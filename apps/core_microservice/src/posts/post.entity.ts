@@ -3,18 +3,42 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
+  UpdateDateColumn,
+  // ManyToOne,
+  // ManyToMany,
 } from 'typeorm';
+// import UserEntity from '../users/user.entity.js';
 
-@Entity('posts') // Maps this class to a database table named 'posts'
+@Entity('posts')
 class PostEntity {
-  @PrimaryGeneratedColumn() // Automatically generates an auto-incrementing ID
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column({ type: 'varchar', length: 255 }) // Creates a string column
-  title: string;
-
-  @Column({ type: 'text' }) // Creates a text column for longer content
+  @Column({ type: 'text' })
   content: string;
+
+  @Column({ type: 'boolean', default: false })
+  isDeleted: boolean;
+
+  @Column({ type: 'boolean', default: false })
+  isArchived: boolean;
+
+  @Column({ type: 'text', array: true, default: '{}' })
+  mediaFiles: string[];
+
+  // @ManyToOne(() => UserEntity, (user) => user.posts, { onDelete: 'CASCADE' })
+  // userId: UserEntity;
+
+  // @ManyToMany(() => UserEntity, (user) => user.likedPosts, {
+  //   onDelete: 'CASCADE',
+  // })
+  // likedByUsers: UserEntity[];
+
+  @CreateDateColumn({ type: 'timestamp' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ type: 'timestamp' })
+  updatedAt: Date;
 }
 
 export default PostEntity;

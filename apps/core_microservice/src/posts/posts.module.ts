@@ -4,15 +4,17 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { PostsService } from './posts.service.js';
 import { PostsController } from './posts.controller.js';
 
-import PostEntity from './post.entity.js'; // Import your Post entity
+import PostEntity from './post.entity.js';
+import { S3Service } from '../common/services/s3.service.js';
+// import UserEntity from '../users/user.entity.js';
 
 @Module({
   imports: [
-    // This makes Repository<Post> available for injection inside this module
     TypeOrmModule.forFeature([PostEntity]),
+    // TypeOrmModule.forFeature([UserEntity]),
   ],
   controllers: [PostsController],
-  providers: [PostsService],
+  providers: [PostsService, S3Service],
   exports: [PostsService],
 })
 export class PostsModule {}
