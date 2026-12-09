@@ -9,7 +9,7 @@ import {
   JoinTable,
   type Relation,
 } from 'typeorm';
-import PostEntity from '../posts/post.entity.js';
+import PostEntity from '@/posts/post.entity.js';
 
 class Profile {
   @Column({ type: 'text', nullable: true })

@@ -7,11 +7,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import _ from 'lodash';
 
+import PostEntity from '@/posts/post.entity.js';
+
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { EditUserDto } from './dto/edit-user.dto.js';
 
 import UserEntity from './user.entity.js';
-import PostEntity from '../posts/post.entity.js';
 import { PaginationDto } from './dto/pagination.dto.js';
 
 @Injectable()
