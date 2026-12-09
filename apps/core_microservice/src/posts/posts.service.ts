@@ -4,10 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import _ from 'lodash';
 
-// import UserEntity from '@/users/user.entity.js';
+import UserEntity from '@/users/user.entity.js';
 import { S3Service } from '@/common/services/s3.service.js';
 
 import { CreatePostDto } from './dto/create-post.dto.js';
@@ -15,12 +15,13 @@ import { EditPostDto } from './dto/edit-post.dto.js';
 
 import PostEntity from './post.entity.js';
 import { filesLimit } from './posts.constants.js';
+import { PaginationDto } from './dto/pagination.dto.js';
 
 @Injectable()
 export class PostsService {
   constructor(
-    // @InjectRepository(UserEntity)
-    // private readonly userRepository: Repository<UserEntity>,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
     @InjectRepository(PostEntity)
     private readonly postRepository: Repository<PostEntity>,
     private readonly s3Service: S3Service,
@@ -30,9 +31,9 @@ export class PostsService {
     body: CreatePostDto,
     files: Express.Multer.File[],
   ): Promise<PostEntity> {
-    // const user = await this.userRepository.findOneBy({ id: body.userId });
+    const user = await this.userRepository.findOneBy({ id: body.userId });
 
-    // if (!user) throw new NotFoundException(`User ${body.userId} not found`);
+    if (!user) throw new NotFoundException(`User ${body.userId} not found`);
 
     const mediaFiles = await Promise.all(
       files.map(async (file) => {
@@ -46,7 +47,7 @@ export class PostsService {
 
     return await this.postRepository.save({
       content: body.content,
-      // userId: user,
+      userId: user,
       mediaFiles,
     });
   }
@@ -101,12 +102,59 @@ export class PostsService {
     });
   }
 
-  async find({ skip = 0, take = 10 }): Promise<PostEntity[]> {
-    return await this.postRepository.find({
+  // TODO: check isDeleted and isArchived flags in find method everywhere
+
+  async find({
+    skip = 0,
+    take = 10,
+    userId,
+  }: PaginationDto & { userId: string }): Promise<
+    Omit<PostEntity, 'likedUserIds'>[]
+  > {
+    const posts = await this.postRepository.find({
+      where: { userId: { id: userId }, isDeleted: false, isArchived: false },
       order: { updatedAt: 'DESC' },
       skip,
       take,
+      relations: { userId: true },
     });
+
+    return posts.map(({ likedUserIds, ...post }) => ({
+      ...post,
+      likesCount: _.size(likedUserIds),
+    }));
+  }
+
+  async getPreferences({
+    skip = 0,
+    take = 10,
+    userId,
+  }: PaginationDto & { userId: string }): Promise<
+    Omit<PostEntity, 'likedUserIds'>[]
+  > {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: { following: true },
+    });
+
+    if (!user) throw new NotFoundException(`User ${userId} not found`);
+
+    const posts = await this.postRepository.find({
+      where: {
+        userId: { id: In(user.following.map((u) => u.id)) },
+        isDeleted: false,
+        isArchived: false,
+      },
+      order: { updatedAt: 'DESC' },
+      skip,
+      take,
+      relations: { userId: true },
+    });
+
+    return posts.map(({ likedUserIds, ...post }) => ({
+      ...post,
+      likesCount: _.size(likedUserIds),
+    }));
   }
 
   async delete(id: string): Promise<PostEntity> {

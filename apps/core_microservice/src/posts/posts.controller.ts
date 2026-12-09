@@ -24,9 +24,20 @@ import { filesLimit, getPostParseFilePipe } from './posts.constants.js';
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
-  @Get()
-  find(@Query() paginationDto: PaginationDto) {
-    return this.postsService.find(paginationDto);
+  @Get(':userId')
+  find(
+    @Query() paginationDto: PaginationDto,
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ) {
+    return this.postsService.find({ ...paginationDto, userId });
+  }
+
+  @Get(':userId/preferences')
+  getPreferences(
+    @Query() paginationDto: PaginationDto,
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ) {
+    return this.postsService.getPreferences({ ...paginationDto, userId });
   }
 
   @Patch('/delete/:id')
