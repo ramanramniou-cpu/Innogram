@@ -13,7 +13,6 @@ import {
 export class EditProfileDto {
   @IsString()
   @IsNotEmpty()
-  @IsOptional()
   firstName?: string;
 
   @IsString()
@@ -34,7 +33,6 @@ export class EditProfileDto {
 export class EditUserDto {
   @IsString()
   @IsNotEmpty()
-  @IsOptional()
   username: string;
 
   @IsOptional()
