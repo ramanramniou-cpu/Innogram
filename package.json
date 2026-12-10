@@ -20,8 +20,12 @@
     "clean": "turbo run clean",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
-    "db:migrate": "turbo run db:migrate",
-    "db:seed": "turbo run db:seed"
+    "db:migrate": "turbo run db:migrate --filter=core_microservice",
+    "db:migration:generate": "turbo run db:migration:generate --filter=core_microservice",
+    "db:migration:create": "turbo run db:migration:create --filter=core_microservice",
+    "db:migration:revert": "turbo run db:migration:revert --filter=core_microservice",
+    "db:migration:show": "turbo run db:migration:show --filter=core_microservice",
+    "db:seed": "turbo run db:seed --filter=core_microservice"
   },
   "devDependencies": {
     "@types/node": "^26.6.7",
