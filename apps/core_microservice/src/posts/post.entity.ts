@@ -29,7 +29,7 @@ class PostEntity {
   mediaFiles: string[];
 
   @ManyToOne(() => UserEntity, (user) => user.posts, { onDelete: 'CASCADE' })
-  userId: Relation<UserEntity>;
+  user: Relation<UserEntity>;
 
   @ManyToMany(() => UserEntity, (user) => user.likedPosts, {
     onDelete: 'CASCADE',

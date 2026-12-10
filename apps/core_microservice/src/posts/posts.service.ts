@@ -56,7 +56,7 @@ export class PostsService {
     body: EditPostDto,
     files: Express.Multer.File[],
     id: string,
-  ): Promise<PostEntity> {
+  ): Promise<unknown[]> {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
@@ -77,10 +77,11 @@ export class PostsService {
       _.includes(post?.mediaFiles, i),
     );
 
-    if (!isAllFilesBelongToPost)
+    if (!isAllFilesBelongToPost) {
       throw new BadRequestException(
         `Some deleting files not belong to this post`,
       );
+    }
 
     const mediaFiles = await Promise.all(
       files.map(async (file) => {
@@ -92,14 +93,17 @@ export class PostsService {
       }),
     );
 
-    return await this.postRepository.save({
-      id,
-      content: body.content,
-      mediaFiles: _.difference(
-        post?.mediaFiles,
-        body.mediaFilesToDelete ?? [],
-      ).concat(mediaFiles),
-    });
+    return await Promise.all([
+      this.postRepository.save({
+        id,
+        content: body.content,
+        mediaFiles: _.difference(
+          post?.mediaFiles,
+          body.mediaFilesToDelete ?? [],
+        ).concat(mediaFiles),
+      }),
+      ...(body.mediaFilesToDelete ?? []).map(this.s3Service.deleteFile),
+    ]);
   }
 
   // TODO: check isDeleted and isArchived flags in find method everywhere
@@ -112,11 +116,11 @@ export class PostsService {
     Omit<PostEntity, 'likedUserIds'>[]
   > {
     const posts = await this.postRepository.find({
-      where: { userId: { id: userId }, isDeleted: false, isArchived: false },
+      where: { user: { id: userId }, isDeleted: false, isArchived: false },
       order: { updatedAt: 'DESC' },
       skip,
       take,
-      relations: { userId: true },
+      relations: { user: true },
     });
 
     return posts.map(({ likedUserIds, ...post }) => ({
@@ -141,14 +145,14 @@ export class PostsService {
 
     const posts = await this.postRepository.find({
       where: {
-        userId: { id: In(user.following.map((u) => u.id)) },
+        user: { id: In(user.following.map((u) => u.id)) },
         isDeleted: false,
         isArchived: false,
       },
       order: { updatedAt: 'DESC' },
       skip,
       take,
-      relations: { userId: true },
+      relations: { user: true },
     });
 
     return posts.map(({ likedUserIds, ...post }) => ({
@@ -157,15 +161,19 @@ export class PostsService {
     }));
   }
 
-  async delete(id: string): Promise<PostEntity> {
+  async delete(id: string): Promise<unknown[]> {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
 
-    return await this.postRepository.save({
-      ...post,
-      isDeleted: !post.isDeleted,
+    post.mediaFiles.forEach((key) => {
+      this.s3Service.deleteFile(key);
     });
+
+    return await Promise.all([
+      this.postRepository.save({ ...post, isDeleted: true }),
+      ...post.mediaFiles.map(this.s3Service.deleteFile),
+    ]);
   }
 
   async archive(id: string): Promise<PostEntity> {

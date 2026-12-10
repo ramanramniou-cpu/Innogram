@@ -10,10 +10,7 @@ import { UsersController } from './users.controller.js';
 import UserEntity from './user.entity.js';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([UserEntity]),
-    TypeOrmModule.forFeature([PostEntity]),
-  ],
+  imports: [TypeOrmModule.forFeature([UserEntity, PostEntity])],
   controllers: [UsersController],
   providers: [UsersService, S3Service],
   exports: [UsersService],

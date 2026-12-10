@@ -9,10 +9,7 @@ import { PostsService } from './posts.service.js';
 import { PostsController } from './posts.controller.js';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([PostEntity]),
-    TypeOrmModule.forFeature([UserEntity]),
-  ],
+  imports: [TypeOrmModule.forFeature([PostEntity, UserEntity])],
   controllers: [PostsController],
   providers: [PostsService, S3Service],
   exports: [PostsService],

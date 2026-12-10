@@ -52,7 +52,7 @@ export class UsersController {
     });
   }
 
-  @Get(':userId/recieved-follow-requests')
+  @Get(':userId/received-follow-requests')
   findReceivedFollowRequests(
     @Param('userId', ParseUUIDPipe) userId: string,
     @Query() paginationDto: PaginationDto,
@@ -63,14 +63,6 @@ export class UsersController {
     });
   }
 
-  @Patch('/:userId/accept/:followingId')
-  acceptFollowingUser(
-    @Param('userId', ParseUUIDPipe) userId: string,
-    @Param('followingId', ParseUUIDPipe) followingId: string,
-  ) {
-    return this.usersService.acceptFollowingUser(userId, followingId);
-  }
-
   @Patch('/:userId/like/posts/:postId')
   like(
     @Param('userId', ParseUUIDPipe) userId: string,
@@ -79,7 +71,6 @@ export class UsersController {
     return this.usersService.like(userId, postId);
   }
 
-  // To become following/unfollowing user or send/unsend request to private user
   @Patch('/:followerId/follow/:followingId')
   follow(
     @Param('followerId', ParseUUIDPipe) followerId: string,
@@ -88,13 +79,52 @@ export class UsersController {
     return this.usersService.follow(followerId, followingId);
   }
 
-  // To remove user from followers or receivedFollowRequests
-  @Patch('/:targetUserId/unfollow/:followerId')
-  unfollow(
+  @Patch('/:followerId/cancel-following/:followingId')
+  cancelFollowing(
+    @Param('followerId', ParseUUIDPipe) followerId: string,
+    @Param('followingId', ParseUUIDPipe) followingId: string,
+  ) {
+    return this.usersService.cancelFollowing(followerId, followingId);
+  }
+
+  @Patch('/:followerId/request-following/:followingId')
+  requestFollowing(
+    @Param('followerId', ParseUUIDPipe) followerId: string,
+    @Param('followingId', ParseUUIDPipe) followingId: string,
+  ) {
+    return this.usersService.requestFollowing(followerId, followingId);
+  }
+
+  @Patch('/:followerId/unrequest-following/:followingId')
+  unrequestFollowing(
+    @Param('followerId', ParseUUIDPipe) followerId: string,
+    @Param('followingId', ParseUUIDPipe) followingId: string,
+  ) {
+    return this.usersService.unrequestFollowing(followerId, followingId);
+  }
+
+  @Patch('/:userId/accept-request/:followingId')
+  acceptFollowRequest(
     @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
     @Param('followerId', ParseUUIDPipe) followerId: string,
   ) {
-    return this.usersService.unfollowUser(targetUserId, followerId);
+    return this.usersService.acceptFollowRequest(targetUserId, followerId);
+  }
+
+  @Patch('/:targetUserId/deny-request/:followerId')
+  denyFollowRequest(
+    @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
+    @Param('followerId', ParseUUIDPipe) followerId: string,
+  ) {
+    return this.usersService.denyFollowRequest(targetUserId, followerId);
+  }
+
+  @Patch('/:targetUserId/remove-follower/:followerId')
+  removeFollower(
+    @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
+    @Param('followerId', ParseUUIDPipe) followerId: string,
+  ) {
+    return this.usersService.removeFollower(targetUserId, followerId);
   }
 
   @Post()
@@ -102,7 +132,7 @@ export class UsersController {
     return this.usersService.create(body);
   }
 
-  @Put(':userId')
+  @Patch(':userId')
   edit(
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() body: EditUserDto,
