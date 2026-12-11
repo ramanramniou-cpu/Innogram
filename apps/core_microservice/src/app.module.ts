@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import path from 'path';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import Joi from 'joi';
@@ -16,7 +15,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: path.join(import.meta.dirname, '..', '..', '..', '.env'),
+      ignoreEnvFile: true,
       validationSchema: Joi.object({
         POSTGRES_HOST: Joi.string().required(),
         POSTGRES_PORT: Joi.number().default(5432),
@@ -38,12 +37,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         username: config.getOrThrow<string>('POSTGRES_USER'),
         password: config.getOrThrow<string>('POSTGRES_PASSWORD'),
         database: config.getOrThrow<string>('POSTGRES_DB'),
-
         autoLoadEntities: true,
       }),
     }),
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
     ObserveModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

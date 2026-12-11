@@ -1,9 +1,7 @@
+import { loadEnvironment } from '@/config/env.config.js';
 import path from 'node:path';
-import dotenv from 'dotenv';
 
-dotenv.config({
-  path: path.resolve(process.cwd(), '../../.env'),
-});
+loadEnvironment();
 
 export const databaseConfig = {
   type: 'postgres' as const,
@@ -15,7 +13,6 @@ export const databaseConfig = {
   database: process.env.POSTGRES_DB,
 
   entities: [path.resolve(import.meta.dirname, '../**/*.entity{.ts,.js}')],
-
   migrations: [path.resolve(import.meta.dirname, '../migrations/*{.ts,.js}')],
 
   synchronize: false,
