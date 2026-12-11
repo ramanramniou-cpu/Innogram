@@ -4,10 +4,12 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  // ManyToOne,
-  // ManyToMany,
+  ManyToOne,
+  ManyToMany,
+  type Relation,
+  RelationId,
 } from 'typeorm';
-// import UserEntity from '@/users/user.entity.js';
+import UserEntity from '@/users/user.entity.js';
 
 @Entity('posts')
 class PostEntity {
@@ -26,13 +28,16 @@ class PostEntity {
   @Column({ type: 'text', array: true, default: '{}' })
   mediaFiles: string[];
 
-  // @ManyToOne(() => UserEntity, (user) => user.posts, { onDelete: 'CASCADE' })
-  // userId: UserEntity;
+  @ManyToOne(() => UserEntity, (user) => user.posts, { onDelete: 'CASCADE' })
+  user: Relation<UserEntity>;
 
-  // @ManyToMany(() => UserEntity, (user) => user.likedPosts, {
-  //   onDelete: 'CASCADE',
-  // })
-  // likedByUsers: UserEntity[];
+  @ManyToMany(() => UserEntity, (user) => user.likedPosts, {
+    onDelete: 'CASCADE',
+  })
+  likedByUsers: Relation<UserEntity[]>;
+
+  @RelationId((post: PostEntity) => post.likedByUsers)
+  likedUserIds: string[];
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

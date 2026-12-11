@@ -8,7 +8,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { databaseConfig } from '@/database/database.config.js';
 
 import { PostsModule } from '@/posts/posts.module.js';
-// import { UsersModule } from '@/users/users.module.js';
+import { UsersModule } from '@/users/users.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -54,7 +54,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     PostsModule,
-    // UsersModule,
+    UsersModule,
   ],
   controllers: [],
   providers: [],
