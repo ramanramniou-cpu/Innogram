@@ -41,28 +41,6 @@ export class UsersController {
     return this.usersService.findFollowings({ userId, ...paginationDto });
   }
 
-  @Get(':userId/sent-follow-requests')
-  findSentFollowRequests(
-    @Param('userId', ParseUUIDPipe) userId: string,
-    @Query() paginationDto: PaginationDto,
-  ) {
-    return this.usersService.findSentFollowRequests({
-      userId,
-      ...paginationDto,
-    });
-  }
-
-  @Get(':userId/received-follow-requests')
-  findReceivedFollowRequests(
-    @Param('userId', ParseUUIDPipe) userId: string,
-    @Query() paginationDto: PaginationDto,
-  ) {
-    return this.usersService.findReceivedFollowRequests({
-      userId,
-      ...paginationDto,
-    });
-  }
-
   @Patch('/:userId/like/posts/:postId')
   like(
     @Param('userId', ParseUUIDPipe) userId: string,
@@ -77,46 +55,6 @@ export class UsersController {
     @Param('followingId', ParseUUIDPipe) followingId: string,
   ) {
     return this.usersService.follow(followerId, followingId);
-  }
-
-  @Patch('/:followerId/cancel-following/:followingId')
-  cancelFollowing(
-    @Param('followerId', ParseUUIDPipe) followerId: string,
-    @Param('followingId', ParseUUIDPipe) followingId: string,
-  ) {
-    return this.usersService.cancelFollowing(followerId, followingId);
-  }
-
-  @Patch('/:followerId/request-following/:followingId')
-  requestFollowing(
-    @Param('followerId', ParseUUIDPipe) followerId: string,
-    @Param('followingId', ParseUUIDPipe) followingId: string,
-  ) {
-    return this.usersService.requestFollowing(followerId, followingId);
-  }
-
-  @Patch('/:followerId/unrequest-following/:followingId')
-  unrequestFollowing(
-    @Param('followerId', ParseUUIDPipe) followerId: string,
-    @Param('followingId', ParseUUIDPipe) followingId: string,
-  ) {
-    return this.usersService.unrequestFollowing(followerId, followingId);
-  }
-
-  @Patch('/:userId/accept-request/:followingId')
-  acceptFollowRequest(
-    @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
-    @Param('followerId', ParseUUIDPipe) followerId: string,
-  ) {
-    return this.usersService.acceptFollowRequest(targetUserId, followerId);
-  }
-
-  @Patch('/:targetUserId/deny-request/:followerId')
-  denyFollowRequest(
-    @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
-    @Param('followerId', ParseUUIDPipe) followerId: string,
-  ) {
-    return this.usersService.denyFollowRequest(targetUserId, followerId);
   }
 
   @Patch('/:targetUserId/remove-follower/:followerId')

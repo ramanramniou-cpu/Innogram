@@ -8,9 +8,9 @@ import {
   ManyToMany,
   JoinTable,
   type Relation,
-  Unique,
 } from 'typeorm';
 import PostEntity from '@/posts/post.entity.js';
+import FollowRequestEntity from '@/followRequests/followRequest.entity.js';
 
 class Profile {
   @Column({ type: 'text', nullable: true })
@@ -62,16 +62,17 @@ class UserEntity {
   @ManyToMany(() => UserEntity, (user) => user.following)
   followers: Relation<UserEntity[]>;
 
-  @ManyToMany(() => UserEntity, (user) => user.receivedFollowRequests)
-  @JoinTable({
-    name: 'user_follow_requests',
-    joinColumn: { name: 'sender_id', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'receiver_id', referencedColumnName: 'id' },
-  })
-  sentFollowRequests: Relation<UserEntity[]>;
+  @OneToMany(
+    () => FollowRequestEntity,
+    (followRequest) => followRequest.follower,
+  )
+  sentFollowRequests: Relation<FollowRequestEntity[]>;
 
-  @ManyToMany(() => UserEntity, (user) => user.sentFollowRequests)
-  receivedFollowRequests: Relation<UserEntity[]>;
+  @OneToMany(
+    () => FollowRequestEntity,
+    (followRequest) => followRequest.following,
+  )
+  receivedFollowRequests: Relation<FollowRequestEntity[]>;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

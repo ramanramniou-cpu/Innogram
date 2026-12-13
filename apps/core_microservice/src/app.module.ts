@@ -7,6 +7,7 @@ import { createObserveModule } from '@nestjs/observe';
 
 import { PostsModule } from '@/posts/posts.module.js';
 import { UsersModule } from '@/users/users.module.js';
+import { FollowRequestsModule } from '@/followRequests/followRequests.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -36,7 +37,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         password: config.get<string>('POSTGRES_PASSWORD'),
         database: config.get<string>('POSTGRES_DB'),
         autoLoadEntities: true,
-        synchronize: false,
+        synchronize: true,
       }),
     }),
 
@@ -53,6 +54,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
     PostsModule,
     UsersModule,
+    FollowRequestsModule,
   ],
   controllers: [],
   providers: [],
