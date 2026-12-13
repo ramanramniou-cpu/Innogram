@@ -1,4 +1,3 @@
-import UserEntity from '@/users/user.entity.js';
 import { IsUUID } from 'class-validator';
 import {
   Entity,
@@ -7,12 +6,12 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  ManyToMany,
   type Relation,
   RelationId,
-  OneToMany,
   JoinColumn,
 } from 'typeorm';
+
+import UserEntity from '../users/user.entity.js';
 
 export enum FollowRequestStatus {
   ACCEPTED = 'ACCEPTED',

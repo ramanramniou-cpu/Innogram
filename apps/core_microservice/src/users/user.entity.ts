@@ -9,8 +9,9 @@ import {
   JoinTable,
   type Relation,
 } from 'typeorm';
-import PostEntity from '@/posts/post.entity.js';
-import FollowRequestEntity from '@/followRequests/followRequest.entity.js';
+
+import PostEntity from '../posts/post.entity.js';
+import FollowRequestEntity from '../followRequests/followRequest.entity.js';
 
 class Profile {
   @Column({ type: 'text', nullable: true })

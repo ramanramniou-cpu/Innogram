@@ -9,7 +9,8 @@ import {
   type Relation,
   RelationId,
 } from 'typeorm';
-import UserEntity from '@/users/user.entity.js';
+
+import UserEntity from '../users/user.entity.js';
 
 @Entity('posts')
 class PostEntity {
