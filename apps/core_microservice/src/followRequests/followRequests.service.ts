@@ -97,6 +97,11 @@ export class FollowRequestsService {
     if (isRequestAlreadySent)
       throw new BadRequestException('Request was already sent');
 
+    if (!following.profile.isPrivate)
+      throw new BadRequestException(
+        `Only private user can be requested to follow`,
+      );
+
     const isAlreadyFollowed = _.some(
       follower.following,
       (i) => i.id === followingId,
