@@ -38,7 +38,7 @@ export class FollowRequestsController {
     );
   }
 
-  @Patch('/:requestId/cancel-following')
+  @Patch('/:requestId/cancel-request')
   cancelRequest(@Param('requestId', ParseUUIDPipe) requestId: string) {
     return this.followRequestsService.changeRequestStatus(
       requestId,
@@ -46,7 +46,7 @@ export class FollowRequestsController {
     );
   }
 
-  @Patch('/:requestId/reject-following')
+  @Patch('/:requestId/reject-request')
   rejectRequest(@Param('requestId', ParseUUIDPipe) requestId: string) {
     return this.followRequestsService.changeRequestStatus(
       requestId,
