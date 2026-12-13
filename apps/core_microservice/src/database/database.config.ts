@@ -1,5 +1,6 @@
-import { loadEnvironment } from '@/config/env.config.js';
 import path from 'node:path';
+
+import { loadEnvironment } from '../config/env.config.js';
 
 loadEnvironment();
 
