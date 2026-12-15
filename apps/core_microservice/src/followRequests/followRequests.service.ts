@@ -27,7 +27,7 @@ export class FollowRequestsService {
     followerId: string,
     { skip, take }: PaginationDto,
   ): Promise<FollowRequestEntity[]> {
-    const follower = this.userRepository.findOneBy({ id: followerId });
+    const follower = await this.userRepository.findOneBy({ id: followerId });
 
     if (!follower) throw new NotFoundException('User not found');
 
@@ -44,7 +44,7 @@ export class FollowRequestsService {
     followingId: string,
     { skip, take }: PaginationDto,
   ): Promise<FollowRequestEntity[]> {
-    const follower = this.userRepository.findOneBy({ id: followingId });
+    const follower = await this.userRepository.findOneBy({ id: followingId });
 
     if (!follower) throw new NotFoundException('User not found');
 
@@ -77,6 +77,9 @@ export class FollowRequestsService {
     followerId: string,
     followingId: string,
   ): Promise<FollowRequestEntity> {
+    if (followerId === followingId)
+      throw new BadRequestException('Cannot follow yourself');
+
     const [follower, following] = await Promise.all([
       this.userRepository.findOne({
         where: { id: followerId },
@@ -90,7 +93,7 @@ export class FollowRequestsService {
     const isRequestAlreadySent = lodash.some(
       follower.sentFollowRequests,
       (i) =>
-        i.followerId === followingId &&
+        i.followingId === followingId &&
         i.status === FollowRequestStatus.PENDING,
     );
 
