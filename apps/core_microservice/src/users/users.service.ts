@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import _ from 'lodash';
+import lodash from 'lodash';
 
 import PostEntity from '@/posts/post.entity.js';
 
@@ -76,13 +76,13 @@ export class UsersService {
     if (!user) throw new NotFoundException(`User ${userId} not found`);
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
 
-    const isAlreadyLiked = _.some(user.likedPosts, (i) => i.id === postId);
+    const isAlreadyLiked = lodash.some(user.likedPosts, (i) => i.id === postId);
 
     return await this.userRepository.save({
       ...user,
       likedPosts: isAlreadyLiked
-        ? _.filter(user.likedPosts, (i) => i.id !== postId)
-        : _.concat(user.likedPosts, post),
+        ? lodash.filter(user.likedPosts, (i) => i.id !== postId)
+        : lodash.concat(user.likedPosts, post),
     });
   }
 
@@ -101,7 +101,7 @@ export class UsersService {
     if (!followerUser || !followingUser)
       throw new NotFoundException(`User not found`);
 
-    const isAlreadyFollowing = _.some(
+    const isAlreadyFollowing = lodash.some(
       followerUser.following,
       (i) => i.id === followingId,
     );
@@ -116,7 +116,7 @@ export class UsersService {
 
     return await this.userRepository.save({
       ...followerUser,
-      following: _.concat(followerUser.following, followingUser),
+      following: lodash.concat(followerUser.following, followingUser),
     });
   }
 
@@ -138,20 +138,22 @@ export class UsersService {
     if (!targetUser || !followerUser)
       throw new NotFoundException(`User not found`);
 
-    const isAlreadyFollower = _.some(
+    const isAlreadyFollower = lodash.some(
       targetUser.followers,
       (i) => i.id === followerId,
     );
 
-    if (!isAlreadyFollower) {
+    if (!isAlreadyFollower)
       throw new BadRequestException(
         `User ${followerId} is not a follower of user ${targetUserId}`,
       );
-    }
 
     return await this.userRepository.save({
       ...targetUser,
-      followers: _.filter(targetUser.followers, (i) => i.id !== followerId),
+      followers: lodash.filter(
+        targetUser.followers,
+        (i) => i.id !== followerId,
+      ),
     });
   }
 

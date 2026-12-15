@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import _ from 'lodash';
+import lodash from 'lodash';
 
 import UserEntity from '@/users/user.entity.js';
 import { S3Service } from '@/common/services/s3.service.js';
@@ -56,32 +56,30 @@ export class PostsService {
     body: EditPostDto,
     files: Express.Multer.File[],
     id: string,
-  ): Promise<unknown[]> {
+  ): Promise<PostEntity> {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
 
     const isFilesNumberExceeded =
-      _.size(post.mediaFiles) -
-        _.size(body.mediaFilesToDelete) +
-        _.size(files) >
+      lodash.size(post.mediaFiles) -
+        lodash.size(body.mediaFilesToDelete) +
+        lodash.size(files) >
       filesLimit;
 
-    if (isFilesNumberExceeded) {
+    if (isFilesNumberExceeded)
       throw new BadRequestException(
         `Maximum limit of ${filesLimit} files exceeded.`,
       );
-    }
 
-    const isAllFilesBelongToPost = _.every(body.mediaFilesToDelete, (i) =>
-      _.includes(post?.mediaFiles, i),
+    const isAllFilesBelongToPost = lodash.every(body.mediaFilesToDelete, (i) =>
+      lodash.includes(post?.mediaFiles, i),
     );
 
-    if (!isAllFilesBelongToPost) {
+    if (!isAllFilesBelongToPost)
       throw new BadRequestException(
         `Some deleting files not belong to this post`,
       );
-    }
 
     const mediaFiles = await Promise.all(
       files.map(async (file) => {
@@ -93,17 +91,18 @@ export class PostsService {
       }),
     );
 
-    return await Promise.all([
+    const response = await Promise.all([
       this.postRepository.save({
         id,
         content: body.content,
-        mediaFiles: _.difference(
-          post?.mediaFiles,
-          body.mediaFilesToDelete ?? [],
-        ).concat(mediaFiles),
+        mediaFiles: lodash
+          .difference(post?.mediaFiles, body.mediaFilesToDelete ?? [])
+          .concat(mediaFiles),
       }),
       ...(body.mediaFilesToDelete ?? []).map(this.s3Service.deleteFile),
     ]);
+
+    return response[0];
   }
 
   // TODO: check isDeleted and isArchived flags in find method everywhere
@@ -125,7 +124,7 @@ export class PostsService {
 
     return posts.map(({ likedUserIds, ...post }) => ({
       ...post,
-      likesCount: _.size(likedUserIds),
+      likesCount: lodash.size(likedUserIds),
     }));
   }
 
@@ -157,11 +156,11 @@ export class PostsService {
 
     return posts.map(({ likedUserIds, ...post }) => ({
       ...post,
-      likesCount: _.size(likedUserIds),
+      likesCount: lodash.size(likedUserIds),
     }));
   }
 
-  async delete(id: string): Promise<unknown[]> {
+  async delete(id: string): Promise<PostEntity> {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
@@ -170,10 +169,12 @@ export class PostsService {
       this.s3Service.deleteFile(key);
     });
 
-    return await Promise.all([
+    const response = await Promise.all([
       this.postRepository.save({ ...post, isDeleted: true }),
       ...post.mediaFiles.map(this.s3Service.deleteFile),
     ]);
+
+    return response[0];
   }
 
   async archive(id: string): Promise<PostEntity> {

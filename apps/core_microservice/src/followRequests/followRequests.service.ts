@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import _ from 'lodash';
+import lodash from 'lodash';
 
 import UserEntity from '@/users/user.entity.js';
 
@@ -87,10 +87,10 @@ export class FollowRequestsService {
 
     if (!follower || !following) throw new NotFoundException('User not found');
 
-    const isRequestAlreadySent = _.some(
+    const isRequestAlreadySent = lodash.some(
       follower.sentFollowRequests,
       (i) =>
-        i.followingId === followingId &&
+        i.followerId === followingId &&
         i.status === FollowRequestStatus.PENDING,
     );
 
@@ -102,7 +102,7 @@ export class FollowRequestsService {
         `Only private user can be requested to follow`,
       );
 
-    const isAlreadyFollowed = _.some(
+    const isAlreadyFollowed = lodash.some(
       follower.following,
       (i) => i.id === followingId,
     );
@@ -116,7 +116,7 @@ export class FollowRequestsService {
     });
   }
 
-  async acceptFollowRequest(requestId: string): Promise<unknown[]> {
+  async acceptFollowRequest(requestId: string): Promise<FollowRequestEntity> {
     const request = await this.followRequestRepository.findOne({
       where: { id: requestId },
     });
@@ -136,7 +136,7 @@ export class FollowRequestsService {
 
     if (!follower || !following) throw new NotFoundException('User not found');
 
-    return Promise.all([
+    const response = await Promise.all([
       this.followRequestRepository.save({
         ...request,
         status: FollowRequestStatus.ACCEPTED,
@@ -146,5 +146,7 @@ export class FollowRequestsService {
         following: [...follower.following, following],
       }),
     ]);
+
+    return response[0];
   }
 }
