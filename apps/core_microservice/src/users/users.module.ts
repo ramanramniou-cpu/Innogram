@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { S3Service } from '@/common/services/s3.service.js';
+import { S3Service } from '../common/services/s3.service.js';
 import FollowRequestEntity from '@/followRequests/followRequest.entity.js';
 import PostEntity from '@/posts/post.entity.js';
 

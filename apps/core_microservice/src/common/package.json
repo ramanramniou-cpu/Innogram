@@ -1,0 +1,8 @@
+{
+  "name": "@repo/global-configs",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./services/*": "./src/services/*"
+  }
+}

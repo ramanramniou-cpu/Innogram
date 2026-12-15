@@ -12,8 +12,8 @@
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
-      "@/shared/*": ["./packages/shared/*"],
-      "@/types/*": ["./packages/types/*"]
+      "#shared": ["./packages/shared/src/index.ts"],
+      "#shared/*": ["./packages/shared/*"]
     }
   }
 }

@@ -8,7 +8,7 @@ import { In, Repository } from 'typeorm';
 import _ from 'lodash';
 
 import UserEntity from '@/users/user.entity.js';
-import { S3Service } from '@/common/services/s3.service.js';
+import { S3Service } from '../common/services/s3.service.js';
 
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { EditPostDto } from './dto/edit-post.dto.js';

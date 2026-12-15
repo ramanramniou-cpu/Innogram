@@ -36,5 +36,9 @@
     "eslint-plugin-prettier": "^5.2.1",
     "turbo": "^2.11.13",
     "typescript": "^5.9.3"
+  },
+  "imports": {
+    "#shared/*": "./packages/shared/*",
+    "#shared": "./packages/shared/src/index.ts"
   }
 }
