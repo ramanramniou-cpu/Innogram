@@ -139,6 +139,14 @@ export class FollowRequestsService {
 
     if (!follower || !following) throw new NotFoundException('User not found');
 
+    const isUserAlreadyAccepted = lodash.some(
+      follower.following,
+      (i) => i.id === following.id,
+    );
+
+    if (isUserAlreadyAccepted)
+      throw new BadRequestException('User was already accepted');
+
     const response = await Promise.all([
       this.followRequestRepository.save({
         ...request,
