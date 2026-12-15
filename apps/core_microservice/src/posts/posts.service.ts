@@ -99,7 +99,7 @@ export class PostsService {
           .difference(post?.mediaFiles, body.mediaFilesToDelete ?? [])
           .concat(mediaFiles),
       }),
-      ...(body.mediaFilesToDelete ?? []).map(this.s3Service.deleteFile),
+      this.s3Service.deleteFiles(body.mediaFilesToDelete ?? []),
     ]);
 
     return response[0];
@@ -165,13 +165,9 @@ export class PostsService {
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
 
-    post.mediaFiles.forEach((key) => {
-      this.s3Service.deleteFile(key);
-    });
-
     const response = await Promise.all([
       this.postRepository.save({ ...post, isDeleted: true }),
-      ...post.mediaFiles.map(this.s3Service.deleteFile),
+      this.s3Service.deleteFiles(post.mediaFiles),
     ]);
 
     return response[0];
