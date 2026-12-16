@@ -1,16 +1,20 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 
 import { CommentsService } from './comments.service.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { PaginationDto } from './dto/pagination.dto.js';
+import { EditCommentDto } from './dto/edit-comment.dto.js';
 
 @Controller('comments')
 export class CommentsController {
@@ -22,6 +26,27 @@ export class CommentsController {
     @Query() paginationDto: PaginationDto,
   ) {
     return this.commentsService.find(postId, paginationDto);
+  }
+
+  @Delete(':commentId')
+  async delete(@Param('commentId', ParseUUIDPipe) commentId: string) {
+    return this.commentsService.delete(commentId);
+  }
+
+  @Patch(':commentId/like-by/:userId')
+  async like(
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ) {
+    return this.commentsService.like(commentId, userId);
+  }
+
+  @Put(':commentId')
+  async edit(
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @Body() body: EditCommentDto,
+  ) {
+    return this.commentsService.edit(commentId, body);
   }
 
   @Post()

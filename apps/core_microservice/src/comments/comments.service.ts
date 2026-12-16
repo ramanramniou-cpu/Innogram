@@ -8,6 +8,7 @@ import UserEntity from '@/users/user.entity.js';
 import CommentEntity from './comment.entity.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
 import { PaginationDto } from './dto/pagination.dto.js';
+import { EditCommentDto } from './dto/edit-comment.dto.js';
 
 @Injectable()
 export class CommentsService {
@@ -19,19 +20,6 @@ export class CommentsService {
     @InjectRepository(CommentEntity)
     private readonly commentRepository: Repository<CommentEntity>,
   ) {}
-
-  async find(
-    postId: string,
-    { skip, take }: PaginationDto,
-  ): Promise<CommentEntity[]> {
-    return await this.commentRepository.find({ where: { postId }, skip, take });
-  }
-
-  async delete() {}
-
-  async edit() {}
-
-  async like() {}
 
   async create(body: CreateCommentDto): Promise<CommentEntity> {
     const { userId, postId, parentId } = body;
@@ -48,5 +36,70 @@ export class CommentsService {
       throw new NotFoundException(`Comment ${parentId} not found`);
 
     return await this.commentRepository.save(body);
+  }
+
+  async edit(commentId: string, body: EditCommentDto): Promise<CommentEntity> {
+    const comment = await this.commentRepository.findOneBy({ id: commentId });
+
+    if (!comment) throw new NotFoundException('Comment not found');
+
+    return await this.commentRepository.save({
+      ...comment,
+      text: body.text,
+    });
+  }
+
+  async find(
+    postId: string,
+    { skip, take }: PaginationDto,
+  ): Promise<Omit<CommentEntity, 'likedUserIds'>[]> {
+    const post = await this.postRepository.findOneBy({ id: postId });
+
+    if (!post) throw new NotFoundException(`Post ${postId} not found`);
+
+    const comments = await this.commentRepository.find({
+      where: { postId, isDeleted: false },
+      order: { createdAt: 'DESC' },
+      skip,
+      take,
+    });
+
+    return comments.map(({ likedUserIds, ...comment }) => ({
+      ...comment,
+      likesCount: likedUserIds.length,
+    }));
+  }
+
+  async delete(commentId: string): Promise<CommentEntity> {
+    const comment = await this.commentRepository.findOneBy({ id: commentId });
+
+    if (!comment) throw new NotFoundException('Comment not found');
+
+    return await this.commentRepository.save({
+      ...comment,
+      isDeleted: true,
+    });
+  }
+
+  async like(commentId: string, userId: string): Promise<CommentEntity> {
+    const [comment, user] = await Promise.all([
+      this.commentRepository.findOne({
+        where: { id: commentId },
+        relations: { likedByUsers: true },
+      }),
+      this.userRepository.findOneBy({ id: userId }),
+    ]);
+
+    if (!comment) throw new NotFoundException('Comment not found');
+    if (!user) throw new NotFoundException('User not found');
+
+    const isAlreadyLiked = comment.likedByUsers.some((i) => i.id === userId);
+
+    return await this.commentRepository.save({
+      ...comment,
+      likedByUsers: isAlreadyLiked
+        ? comment.likedByUsers.filter((i) => i.id !== userId)
+        : [...comment.likedByUsers, user],
+    });
   }
 }

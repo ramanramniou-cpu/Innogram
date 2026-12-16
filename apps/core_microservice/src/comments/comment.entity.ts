@@ -3,15 +3,17 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
 
-import UserEntity from '@/users/user.entity.js';
-import PostEntity from '@/posts/post.entity.js';
+import UserEntity from '../users/user.entity.js';
+import PostEntity from '../posts/post.entity.js';
 
 @Entity('comments')
 class CommentEntity {
@@ -35,6 +37,9 @@ class CommentEntity {
   @Column({ type: 'uuid' })
   postId: string;
 
+  @Column({ type: 'boolean', default: false })
+  isDeleted: boolean;
+
   @ManyToOne(() => CommentEntity, (comment) => comment.replies, {
     onDelete: 'CASCADE',
     nullable: true,
@@ -47,6 +52,14 @@ class CommentEntity {
 
   @OneToMany(() => CommentEntity, (comment) => comment.parent)
   replies: Relation<CommentEntity[]>;
+
+  @ManyToMany(() => UserEntity, (user) => user.likedComments, {
+    onDelete: 'CASCADE',
+  })
+  likedByUsers: Relation<UserEntity[]>;
+
+  @RelationId((comment: CommentEntity) => comment.likedByUsers)
+  likedUserIds: string[];
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

@@ -15,15 +15,12 @@ import { EditUserDto } from './dto/edit-user.dto.js';
 
 import UserEntity from './user.entity.js';
 import { PaginationDto } from './dto/pagination.dto.js';
-import FollowRequestEntity from '@/followRequests/followRequest.entity.js';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(PostEntity)
     private readonly postRepository: Repository<PostEntity>,
-    @InjectRepository(FollowRequestEntity)
-    private readonly followRequestRepository: Repository<FollowRequestEntity>,
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
   ) {}
@@ -171,6 +168,7 @@ export class UsersService {
         sentFollowRequests: true,
         receivedFollowRequests: true,
         comments: true,
+        likedComments: true,
       },
     });
   }

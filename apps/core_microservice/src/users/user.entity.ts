@@ -53,10 +53,18 @@ class UserEntity {
   @ManyToMany(() => PostEntity, (post) => post.likedByUsers)
   @JoinTable({
     name: 'user_liked_posts',
-    joinColumn: { name: 'userId', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'postId', referencedColumnName: 'id' },
+    joinColumn: { name: 'user_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'post_id', referencedColumnName: 'id' },
   })
   likedPosts: Relation<PostEntity[]>;
+
+  @ManyToMany(() => CommentEntity, (comment) => comment.likedByUsers)
+  @JoinTable({
+    name: 'user_liked_comments',
+    joinColumn: { name: 'user_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'comment_id', referencedColumnName: 'id' },
+  })
+  likedComments: Relation<CommentEntity[]>;
 
   @ManyToMany(() => UserEntity, (user) => user.followers)
   @JoinTable({

@@ -47,7 +47,7 @@ export class PostsService {
 
     return await this.postRepository.save({
       content: body.content,
-      userId: user,
+      user,
       mediaFiles,
     });
   }
@@ -116,7 +116,7 @@ export class PostsService {
   > {
     const posts = await this.postRepository.find({
       where: { user: { id: userId }, isDeleted: false, isArchived: false },
-      order: { updatedAt: 'DESC' },
+      order: { createdAt: 'DESC' },
       skip,
       take,
       relations: { user: true },
