@@ -1,11 +1,12 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import _ from 'lodash';
+import lodash from 'lodash';
 
 import PostEntity from '@/posts/post.entity.js';
 
@@ -14,26 +15,47 @@ import { EditUserDto } from './dto/edit-user.dto.js';
 
 import UserEntity from './user.entity.js';
 import { PaginationDto } from './dto/pagination.dto.js';
+import FollowRequestEntity from '@/followRequests/followRequest.entity.js';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(PostEntity)
     private readonly postRepository: Repository<PostEntity>,
+    @InjectRepository(FollowRequestEntity)
+    private readonly followRequestRepository: Repository<FollowRequestEntity>,
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
   ) {}
 
   async create(body: CreateUserDto): Promise<UserEntity> {
-    return await this.userRepository.save({
-      username: body.username,
+    const { username } = body;
+
+    const isUsernameExists = await this.userRepository.findOne({
+      where: { username },
     });
+
+    if (isUsernameExists)
+      throw new ConflictException('Username is already taken');
+
+    return await this.userRepository.save({ username });
   }
 
   async edit(userId: string, body: EditUserDto): Promise<UserEntity> {
     const user = await this.userRepository.findOneBy({ id: userId });
 
     if (!user) throw new NotFoundException(`User ${userId} not found`);
+
+    const isUsernameChanged = body.username !== user.username;
+
+    if (isUsernameChanged) {
+      const isUsernameExists = await this.userRepository.findOne({
+        where: { username: body.username },
+      });
+
+      if (isUsernameExists)
+        throw new ConflictException('Username is already taken');
+    }
 
     return await this.userRepository.save({
       ...user,
@@ -54,19 +76,19 @@ export class UsersService {
     if (!user) throw new NotFoundException(`User ${userId} not found`);
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
 
-    const isAlreadyLiked = _.some(user.likedPosts, (i) => i.id === postId);
+    const isAlreadyLiked = lodash.some(user.likedPosts, (i) => i.id === postId);
 
     return await this.userRepository.save({
       ...user,
       likedPosts: isAlreadyLiked
-        ? _.filter(user.likedPosts, (i) => i.id !== postId)
-        : _.concat(user.likedPosts, post),
+        ? lodash.filter(user.likedPosts, (i) => i.id !== postId)
+        : lodash.concat(user.likedPosts, post),
     });
   }
 
   async follow(followerId: string, followingId: string): Promise<UserEntity> {
     if (followerId === followingId)
-      throw new BadRequestException(`User cannot follow himself`);
+      throw new BadRequestException(`Follower and following must be different`);
 
     const [followerUser, followingUser] = await Promise.all([
       this.userRepository.findOne({
@@ -77,44 +99,33 @@ export class UsersService {
     ]);
 
     if (!followerUser || !followingUser)
-      throw new NotFoundException(`User  not found`);
+      throw new NotFoundException(`User not found`);
 
-    const isAlreadyFollowing = _.some(
+    const isAlreadyFollowing = lodash.some(
       followerUser.following,
       (i) => i.id === followingId,
     );
 
-    if (!isAlreadyFollowing && followingUser.profile.isPrivate) {
-      const isAlreadySentFollowRequest = _.some(
-        followerUser.sentFollowRequests,
-        (i) => i.id === followingId,
+    if (isAlreadyFollowing)
+      throw new BadRequestException(
+        `User ${followerId} is already follower of ${followingId}`,
       );
 
-      return await this.userRepository.save({
-        ...followerUser,
-        sentFollowRequests: isAlreadySentFollowRequest
-          ? _.filter(
-              followerUser.sentFollowRequests,
-              (i) => i.id !== followingId,
-            )
-          : _.concat(followerUser.sentFollowRequests, followingUser),
-      });
-    }
+    if (followingUser.profile.isPrivate)
+      throw new BadRequestException(`Cannot follow private account`);
 
     return await this.userRepository.save({
       ...followerUser,
-      following: isAlreadyFollowing
-        ? _.filter(followerUser.following, (i) => i.id !== followingId)
-        : _.concat(followerUser.following, followingUser),
+      following: lodash.concat(followerUser.following, followingUser),
     });
   }
 
-  async unfollowUser(
+  async removeFollower(
     targetUserId: string,
     followerId: string,
   ): Promise<UserEntity> {
     if (targetUserId === followerId)
-      throw new BadRequestException(`User cannot unfollow himself`);
+      throw new BadRequestException(`Follower and following must be different`);
 
     const [targetUser, followerUser] = await Promise.all([
       this.userRepository.findOne({
@@ -125,37 +136,24 @@ export class UsersService {
     ]);
 
     if (!targetUser || !followerUser)
-      throw new NotFoundException(`User  not found`);
+      throw new NotFoundException(`User not found`);
 
-    const isAlreadySentFollowRequest = _.some(
-      targetUser.receivedFollowRequests,
-      (i) => i.id === followerId,
-    );
-
-    if (isAlreadySentFollowRequest) {
-      return await this.userRepository.save({
-        ...targetUser,
-        receivedFollowRequests: _.filter(
-          targetUser.receivedFollowRequests,
-          (i) => i.id !== followerId,
-        ),
-      });
-    }
-
-    const isAlreadyFollower = _.some(
+    const isAlreadyFollower = lodash.some(
       targetUser.followers,
       (i) => i.id === followerId,
     );
 
-    if (!isAlreadyFollower) {
+    if (!isAlreadyFollower)
       throw new BadRequestException(
         `User ${followerId} is not a follower of user ${targetUserId}`,
       );
-    }
 
     return await this.userRepository.save({
       ...targetUser,
-      followers: _.filter(targetUser.followers, (i) => i.id !== followerId),
+      followers: lodash.filter(
+        targetUser.followers,
+        (i) => i.id !== followerId,
+      ),
     });
   }
 
@@ -213,77 +211,5 @@ export class UsersService {
       .take(take)
       .skip(skip)
       .getMany();
-  }
-
-  async findSentFollowRequests({
-    userId,
-    skip = 0,
-    take = 100,
-  }: PaginationDto & { userId: string }): Promise<UserEntity[]> {
-    const user = await this.userRepository.findOneBy({ id: userId });
-
-    if (!user) throw new NotFoundException(`User ${userId} not found`);
-
-    return await this.userRepository
-      .createQueryBuilder('user')
-      .innerJoin('user.receivedFollowRequests', 'sentFollowReqs')
-      .where('sentFollowReqs.id = :userId', { userId })
-      .orderBy('user.updatedAt', 'DESC')
-      .take(take)
-      .skip(skip)
-      .getMany();
-  }
-
-  async findReceivedFollowRequests({
-    userId,
-    skip = 0,
-    take = 100,
-  }: PaginationDto & { userId: string }): Promise<UserEntity[]> {
-    const user = await this.userRepository.findOneBy({ id: userId });
-
-    if (!user) throw new NotFoundException(`User ${userId} not found`);
-
-    return await this.userRepository
-      .createQueryBuilder('user')
-      .innerJoin('user.sentFollowRequests', 'revievedFollowReqs')
-      .where('revievedFollowReqs.id = :userId', { userId })
-      .orderBy('user.updatedAt', 'DESC')
-      .take(take)
-      .skip(skip)
-      .getMany();
-  }
-
-  async acceptFollowingUser(
-    userId: string,
-    followingId: string,
-  ): Promise<UserEntity> {
-    const [user, followingUser] = await Promise.all([
-      this.userRepository.findOne({
-        where: { id: userId },
-        relations: { receivedFollowRequests: true, followers: true },
-      }),
-      this.userRepository.findOne({ where: { id: followingId } }),
-    ]);
-
-    if (!user || !followingUser) throw new NotFoundException(`User  not found`);
-
-    const isFollowingUserInReceivedFollowRequests = _.some(
-      user.receivedFollowRequests,
-      (i) => i.id === followingId,
-    );
-
-    if (!isFollowingUserInReceivedFollowRequests)
-      throw new BadRequestException(
-        `User ${followingId} has not sent a follow request to user ${userId}`,
-      );
-
-    return this.userRepository.save({
-      ...user,
-      receivedFollowRequests: _.filter(
-        user.receivedFollowRequests,
-        (i) => i.id !== followingId,
-      ),
-      followers: _.concat(user.followers, followingUser),
-    });
   }
 }

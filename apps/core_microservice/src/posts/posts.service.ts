@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import _ from 'lodash';
+import lodash from 'lodash';
 
 import UserEntity from '@/users/user.entity.js';
 import { S3Service } from '@/common/services/s3.service.js';
@@ -62,19 +62,18 @@ export class PostsService {
     if (!post) throw new NotFoundException(`Post ${id} not found`);
 
     const isFilesNumberExceeded =
-      _.size(post.mediaFiles) -
-        _.size(body.mediaFilesToDelete) +
-        _.size(files) >
+      lodash.size(post.mediaFiles) -
+        lodash.size(body.mediaFilesToDelete) +
+        lodash.size(files) >
       filesLimit;
 
-    if (isFilesNumberExceeded) {
+    if (isFilesNumberExceeded)
       throw new BadRequestException(
         `Maximum limit of ${filesLimit} files exceeded.`,
       );
-    }
 
-    const isAllFilesBelongToPost = _.every(body.mediaFilesToDelete, (i) =>
-      _.includes(post?.mediaFiles, i),
+    const isAllFilesBelongToPost = lodash.every(body.mediaFilesToDelete, (i) =>
+      lodash.includes(post?.mediaFiles, i),
     );
 
     if (!isAllFilesBelongToPost)
@@ -92,14 +91,18 @@ export class PostsService {
       }),
     );
 
-    return await this.postRepository.save({
-      id,
-      content: body.content,
-      mediaFiles: _.difference(
-        post?.mediaFiles,
-        body.mediaFilesToDelete ?? [],
-      ).concat(mediaFiles),
-    });
+    const response = await Promise.all([
+      this.postRepository.save({
+        id,
+        content: body.content,
+        mediaFiles: lodash
+          .difference(post?.mediaFiles, body.mediaFilesToDelete ?? [])
+          .concat(mediaFiles),
+      }),
+      this.s3Service.deleteFiles(body.mediaFilesToDelete ?? []),
+    ]);
+
+    return response[0];
   }
 
   // TODO: check isDeleted and isArchived flags in find method everywhere
@@ -112,16 +115,16 @@ export class PostsService {
     Omit<PostEntity, 'likedUserIds'>[]
   > {
     const posts = await this.postRepository.find({
-      where: { userId: { id: userId }, isDeleted: false, isArchived: false },
+      where: { user: { id: userId }, isDeleted: false, isArchived: false },
       order: { updatedAt: 'DESC' },
       skip,
       take,
-      relations: { userId: true },
+      relations: { user: true },
     });
 
     return posts.map(({ likedUserIds, ...post }) => ({
       ...post,
-      likesCount: _.size(likedUserIds),
+      likesCount: lodash.size(likedUserIds),
     }));
   }
 
@@ -141,19 +144,19 @@ export class PostsService {
 
     const posts = await this.postRepository.find({
       where: {
-        userId: { id: In(user.following.map((u) => u.id)) },
+        user: { id: In(user.following.map((u) => u.id)) },
         isDeleted: false,
         isArchived: false,
       },
       order: { updatedAt: 'DESC' },
       skip,
       take,
-      relations: { userId: true },
+      relations: { user: true },
     });
 
     return posts.map(({ likedUserIds, ...post }) => ({
       ...post,
-      likesCount: _.size(likedUserIds),
+      likesCount: lodash.size(likedUserIds),
     }));
   }
 
@@ -162,10 +165,12 @@ export class PostsService {
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
 
-    return await this.postRepository.save({
-      ...post,
-      isDeleted: !post.isDeleted,
-    });
+    const response = await Promise.all([
+      this.postRepository.save({ ...post, isDeleted: true }),
+      this.s3Service.deleteFiles(post.mediaFiles),
+    ]);
+
+    return response[0];
   }
 
   async archive(id: string): Promise<PostEntity> {

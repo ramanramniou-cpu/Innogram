@@ -1,13 +1,15 @@
 import { Module } from '@nestjs/common';
-import path from 'path';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import Joi from 'joi';
 import { createObserveModule } from '@nestjs/observe';
 
+import { databaseConfig } from '@/database/database.config.js';
+
 import { PostsModule } from '@/posts/posts.module.js';
 import { UsersModule } from '@/users/users.module.js';
 import { CommentsModule } from '@/comments/comments.module.js';
+import { FollowRequestsModule } from '@/followRequests/followRequests.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -15,7 +17,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: path.join(import.meta.dirname, '..', '..', '..', '.env'),
+      ignoreEnvFile: true,
       validationSchema: Joi.object({
         POSTGRES_HOST: Joi.string().required(),
         POSTGRES_PORT: Joi.number().default(5432),
@@ -30,19 +32,16 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('POSTGRES_HOST'),
-        port: config.get<number>('POSTGRES_PORT'),
-        username: config.get<string>('POSTGRES_USER'),
-        password: config.get<string>('POSTGRES_PASSWORD'),
-        database: config.get<string>('POSTGRES_DB'),
+        ...databaseConfig,
+
+        host: config.getOrThrow<string>('POSTGRES_HOST'),
+        port: config.get<number>('POSTGRES_PORT', 5432),
+        username: config.getOrThrow<string>('POSTGRES_USER'),
+        password: config.getOrThrow<string>('POSTGRES_PASSWORD'),
+        database: config.getOrThrow<string>('POSTGRES_DB'),
         autoLoadEntities: true,
-        synchronize: false,
       }),
     }),
-
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
     ObserveModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -55,6 +54,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PostsModule,
     UsersModule,
     CommentsModule,
+    FollowRequestsModule,
   ],
   controllers: [],
   providers: [],

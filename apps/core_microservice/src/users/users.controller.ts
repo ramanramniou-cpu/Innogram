@@ -41,36 +41,6 @@ export class UsersController {
     return this.usersService.findFollowings({ userId, ...paginationDto });
   }
 
-  @Get(':userId/sent-follow-requests')
-  findSentFollowRequests(
-    @Param('userId', ParseUUIDPipe) userId: string,
-    @Query() paginationDto: PaginationDto,
-  ) {
-    return this.usersService.findSentFollowRequests({
-      userId,
-      ...paginationDto,
-    });
-  }
-
-  @Get(':userId/recieved-follow-requests')
-  findReceivedFollowRequests(
-    @Param('userId', ParseUUIDPipe) userId: string,
-    @Query() paginationDto: PaginationDto,
-  ) {
-    return this.usersService.findReceivedFollowRequests({
-      userId,
-      ...paginationDto,
-    });
-  }
-
-  @Patch('/:userId/accept/:followingId')
-  acceptFollowingUser(
-    @Param('userId', ParseUUIDPipe) userId: string,
-    @Param('followingId', ParseUUIDPipe) followingId: string,
-  ) {
-    return this.usersService.acceptFollowingUser(userId, followingId);
-  }
-
   @Patch('/:userId/like/posts/:postId')
   like(
     @Param('userId', ParseUUIDPipe) userId: string,
@@ -79,7 +49,6 @@ export class UsersController {
     return this.usersService.like(userId, postId);
   }
 
-  // To become following/unfollowing user or send/unsend request to private user
   @Patch('/:followerId/follow/:followingId')
   follow(
     @Param('followerId', ParseUUIDPipe) followerId: string,
@@ -88,13 +57,12 @@ export class UsersController {
     return this.usersService.follow(followerId, followingId);
   }
 
-  // To remove user from followers or receivedFollowRequests
-  @Patch('/:targetUserId/unfollow/:followerId')
-  unfollow(
+  @Patch('/:targetUserId/remove-follower/:followerId')
+  removeFollower(
     @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
     @Param('followerId', ParseUUIDPipe) followerId: string,
   ) {
-    return this.usersService.unfollowUser(targetUserId, followerId);
+    return this.usersService.removeFollower(targetUserId, followerId);
   }
 
   @Post()
@@ -102,7 +70,7 @@ export class UsersController {
     return this.usersService.create(body);
   }
 
-  @Put(':userId')
+  @Patch(':userId')
   edit(
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() body: EditUserDto,

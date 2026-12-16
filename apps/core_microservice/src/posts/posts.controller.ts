@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -18,19 +19,12 @@ import { CreatePostDto } from './dto/create-post.dto.js';
 import { EditPostDto } from './dto/edit-post.dto.js';
 
 import { PostsService } from './posts.service.js';
-import { filesLimit, getPostParseFilePipe } from './posts.constants.js';
+import { filesLimit } from './posts.constants.js';
+import { getPostParseFilePipe } from './posts.utils.js';
 
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
-
-  @Get(':userId')
-  find(
-    @Query() paginationDto: PaginationDto,
-    @Param('userId', ParseUUIDPipe) userId: string,
-  ) {
-    return this.postsService.find({ ...paginationDto, userId });
-  }
 
   @Get(':userId/preferences')
   getPreferences(
@@ -40,7 +34,15 @@ export class PostsController {
     return this.postsService.getPreferences({ ...paginationDto, userId });
   }
 
-  @Patch('/delete/:id')
+  @Get(':userId')
+  find(
+    @Query() paginationDto: PaginationDto,
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ) {
+    return this.postsService.find({ ...paginationDto, userId });
+  }
+
+  @Delete(':id')
   delete(@Param('id', ParseUUIDPipe) id: string) {
     return this.postsService.delete(id);
   }

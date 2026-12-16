@@ -3,6 +3,8 @@ import {
   S3Client,
   PutObjectCommand,
   PutObjectCommandOutput,
+  DeleteObjectsCommandOutput,
+  DeleteObjectsCommand,
 } from '@aws-sdk/client-s3';
 import { ConfigService } from '@nestjs/config';
 
@@ -35,6 +37,23 @@ export class S3Service {
       Key: key,
       Body: fileBuffer,
       ContentType: mimeType,
+    });
+
+    return this.s3Client.send(command);
+  }
+
+  async deleteFiles(
+    keys: string[],
+  ): Promise<DeleteObjectsCommandOutput | void> {
+    if (!keys.length) {
+      return;
+    }
+
+    const command = new DeleteObjectsCommand({
+      Bucket: this.bucketName,
+      Delete: {
+        Objects: keys.map((key) => ({ Key: key })),
+      },
     });
 
     return this.s3Client.send(command);

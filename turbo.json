@@ -22,6 +22,18 @@
     "db:migrate": {
       "cache": false
     },
+    "db:migration:generate": {
+      "cache": false
+    },
+    "db:migration:create": {
+      "cache": false
+    },
+    "db:migration:revert": {
+      "cache": false
+    },
+    "db:migration:show": {
+      "cache": false
+    },
     "db:seed": {
       "cache": false
     }

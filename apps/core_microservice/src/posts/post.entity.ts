@@ -10,8 +10,9 @@ import {
   RelationId,
   OneToMany,
 } from 'typeorm';
-import UserEntity from '@/users/user.entity.js';
-import CommentEntity from '@/comments/comment.entity.js';
+
+import UserEntity from '../users/user.entity.js';
+import CommentEntity from '../comments/comment.entity.js';
 
 @Entity('posts')
 class PostEntity {
@@ -34,7 +35,7 @@ class PostEntity {
   comments: Relation<CommentEntity[]>;
 
   @ManyToOne(() => UserEntity, (user) => user.posts, { onDelete: 'CASCADE' })
-  userId: Relation<UserEntity>;
+  user: Relation<UserEntity>;
 
   @ManyToMany(() => UserEntity, (user) => user.likedPosts, {
     onDelete: 'CASCADE',
