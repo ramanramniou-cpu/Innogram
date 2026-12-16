@@ -172,6 +172,7 @@ export class UsersService {
         following: true,
         sentFollowRequests: true,
         receivedFollowRequests: true,
+        comments: true,
       },
     });
   }

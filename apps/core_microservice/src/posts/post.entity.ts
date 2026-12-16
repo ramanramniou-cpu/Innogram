@@ -8,8 +8,10 @@ import {
   ManyToMany,
   type Relation,
   RelationId,
+  OneToMany,
 } from 'typeorm';
 import UserEntity from '@/users/user.entity.js';
+import CommentEntity from '@/comments/comment.entity.js';
 
 @Entity('posts')
 class PostEntity {
@@ -27,6 +29,9 @@ class PostEntity {
 
   @Column({ type: 'text', array: true, default: '{}' })
   mediaFiles: string[];
+
+  @OneToMany(() => CommentEntity, (comment) => comment.post)
+  comments: Relation<CommentEntity[]>;
 
   @ManyToOne(() => UserEntity, (user) => user.posts, { onDelete: 'CASCADE' })
   userId: Relation<UserEntity>;
