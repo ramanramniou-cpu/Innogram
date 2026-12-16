@@ -45,9 +45,10 @@ export class CommentsService {
     if (!user) throw new NotFoundException(`User ${userId} not found`);
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
 
-    const isAllowedIfPrivate = post.user.profile.isPrivate
-      ? user.following.some((i) => i.id === post.user.id)
-      : true;
+    const isAllowedIfPrivate =
+      !post.user.profile.isPrivate ||
+      post.user.id === user.id ||
+      user.following.some((i) => i.id === post.user.id);
 
     if (!isAllowedIfPrivate)
       throw new BadRequestException(
