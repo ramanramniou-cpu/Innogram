@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -21,27 +25,56 @@ export class CommentsService {
     private readonly commentRepository: Repository<CommentEntity>,
   ) {}
 
+  // TODO: for `like/edit/delete` methods check if user has access to run them (ASA auth_microservice is done)
+
   async create(body: CreateCommentDto): Promise<CommentEntity> {
     const { userId, postId, parentId } = body;
 
     const [user, post, comment] = await Promise.all([
-      this.userRepository.findOneBy({ id: userId }),
-      this.postRepository.findOneBy({ id: postId }),
+      this.userRepository.findOne({
+        where: { id: userId },
+        relations: { following: true },
+      }),
+      this.postRepository.findOne({
+        where: { id: postId },
+        relations: { user: true },
+      }),
       parentId && this.commentRepository.findOneBy({ id: parentId }),
     ]);
 
     if (!user) throw new NotFoundException(`User ${userId} not found`);
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
-    if (parentId && !comment)
-      throw new NotFoundException(`Comment ${parentId} not found`);
 
-    return await this.commentRepository.save(body);
+    const isAllowedIfPrivate = post.user.profile.isPrivate
+      ? user.following.some((i) => i.id === post.user.id)
+      : true;
+
+    if (!isAllowedIfPrivate)
+      throw new BadRequestException(
+        'Not allowed to comment private post without following',
+      );
+
+    if (parentId) {
+      if (!comment)
+        throw new NotFoundException(`Comment ${parentId} not found`);
+
+      if (comment.postId !== postId) {
+        throw new BadRequestException(
+          'Parent comment does not belong to this post',
+        );
+      }
+    }
+
+    const newComment = this.commentRepository.create(body);
+
+    return await this.commentRepository.save(newComment);
   }
 
   async edit(commentId: string, body: EditCommentDto): Promise<CommentEntity> {
     const comment = await this.commentRepository.findOneBy({ id: commentId });
 
     if (!comment) throw new NotFoundException('Comment not found');
+    if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
 
     return await this.commentRepository.save({
       ...comment,
@@ -74,6 +107,7 @@ export class CommentsService {
     const comment = await this.commentRepository.findOneBy({ id: commentId });
 
     if (!comment) throw new NotFoundException('Comment not found');
+    if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
 
     return await this.commentRepository.save({
       ...comment,
@@ -91,6 +125,8 @@ export class CommentsService {
     ]);
 
     if (!comment) throw new NotFoundException('Comment not found');
+    if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
+
     if (!user) throw new NotFoundException('User not found');
 
     const isAlreadyLiked = comment.likedByUsers.some((i) => i.id === userId);

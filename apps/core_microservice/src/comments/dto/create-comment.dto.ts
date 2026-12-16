@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   IsNotEmpty,
   IsOptional,
@@ -8,6 +9,7 @@ import {
 
 export class CreateCommentDto {
   @IsString()
+  @Transform(({ value }) => value?.trim())
   @IsNotEmpty()
   @MaxLength(200)
   text: string;

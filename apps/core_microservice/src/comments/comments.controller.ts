@@ -7,7 +7,6 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Put,
   Query,
 } from '@nestjs/common';
 
@@ -41,7 +40,7 @@ export class CommentsController {
     return this.commentsService.like(commentId, userId);
   }
 
-  @Put(':commentId')
+  @Patch(':commentId')
   async edit(
     @Param('commentId', ParseUUIDPipe) commentId: string,
     @Body() body: EditCommentDto,

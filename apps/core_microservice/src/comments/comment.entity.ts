@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToMany,
   ManyToOne,
@@ -15,6 +16,7 @@ import {
 import UserEntity from '../users/user.entity.js';
 import PostEntity from '../posts/post.entity.js';
 
+@Index(['postId', 'isDeleted', 'createdAt'])
 @Entity('comments')
 class CommentEntity {
   @PrimaryGeneratedColumn('uuid')
