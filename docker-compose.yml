@@ -1,6 +1,18 @@
 version: "3.8"
 
 services:
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_container
+    restart: always
+    ports:
+      - "8000:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    networks:
+      - inno-network
+
   postgres:
     image: postgres:15
     container_name: inno-postgres
@@ -55,6 +67,19 @@ services:
       timeout: 15s
       retries: 3
       start_period: 15s
+
+  minio:
+    image: cr.yandex/mirror/minio/minio:latest
+    container_name: inno-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - ./volume/minio_data:/data
+    command: server /data --console-address ":9001"
 
 volumes:
   postgres_data:
