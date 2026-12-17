@@ -10,7 +10,8 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PaginationDto } from './dto/pagination.dto.js';
+import { PaginationDto } from '@/common/dto/pagination.dto.js';
+
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { EditUserDto } from './dto/edit-user.dto.js';
 

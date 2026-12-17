@@ -15,7 +15,7 @@ import { EditPostDto } from './dto/edit-post.dto.js';
 
 import PostEntity from './post.entity.js';
 import { filesLimit } from './posts.constants.js';
-import { PaginationDto } from './dto/pagination.dto.js';
+import { PaginationDto } from '../common/dto/pagination.dto.js';
 
 @Injectable()
 export class PostsService {

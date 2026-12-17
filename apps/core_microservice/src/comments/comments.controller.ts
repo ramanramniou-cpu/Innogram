@@ -10,9 +10,10 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { PaginationDto } from '@/common/dto/pagination.dto.js';
+
 import { CommentsService } from './comments.service.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
-import { PaginationDto } from './dto/pagination.dto.js';
 import { EditCommentDto } from './dto/edit-comment.dto.js';
 
 @Controller('comments')

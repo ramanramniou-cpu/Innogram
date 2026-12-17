@@ -6,12 +6,13 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { PaginationDto } from '@/common/dto/pagination.dto.js';
+
 import PostEntity from '@/posts/post.entity.js';
 import UserEntity from '@/users/user.entity.js';
 
 import CommentEntity from './comment.entity.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
-import { PaginationDto } from './dto/pagination.dto.js';
 import { EditCommentDto } from './dto/edit-comment.dto.js';
 
 @Injectable()
@@ -59,11 +60,10 @@ export class CommentsService {
       if (!comment)
         throw new NotFoundException(`Comment ${parentId} not found`);
 
-      if (comment.postId !== postId) {
+      if (comment.postId !== postId)
         throw new BadRequestException(
           'Parent comment does not belong to this post',
         );
-      }
     }
 
     const newComment = this.commentRepository.create(body);
@@ -71,16 +71,16 @@ export class CommentsService {
     return await this.commentRepository.save(newComment);
   }
 
-  async edit(commentId: string, body: EditCommentDto): Promise<CommentEntity> {
+  async edit(
+    commentId: string,
+    { text }: EditCommentDto,
+  ): Promise<CommentEntity> {
     const comment = await this.commentRepository.findOneBy({ id: commentId });
 
     if (!comment) throw new NotFoundException('Comment not found');
     if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
 
-    return await this.commentRepository.save({
-      ...comment,
-      text: body.text,
-    });
+    return await this.commentRepository.save({ ...comment, text });
   }
 
   async find(

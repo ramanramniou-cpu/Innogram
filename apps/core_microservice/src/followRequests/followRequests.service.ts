@@ -9,10 +9,11 @@ import lodash from 'lodash';
 
 import UserEntity from '@/users/user.entity.js';
 
+import { PaginationDto } from '@/common/dto/pagination.dto.js';
+
 import FollowRequestEntity, {
   FollowRequestStatus,
 } from './followRequest.entity.js';
-import { PaginationDto } from './dto/pagination.dto.js';
 
 @Injectable()
 export class FollowRequestsService {
