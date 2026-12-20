@@ -28,14 +28,14 @@ export class CommentsService {
 
   // TODO: for `like/edit/delete` methods check if user has access to run them (ASA auth_microservice is done)
 
+  // TODO: check other services to get rid of redundant relations and check with `.exists()`
+
   async create(body: CreateCommentDto): Promise<CommentEntity> {
     const { userId, postId, parentId } = body;
 
     const [user, post, comment] = await Promise.all([
-      this.userRepository.findOne({
-        where: { id: userId },
-        relations: { following: true },
-      }),
+      this.userRepository.findOne({ where: { id: userId } }),
+
       this.postRepository.findOne({
         where: { id: postId },
         relations: { user: true },
@@ -46,15 +46,20 @@ export class CommentsService {
     if (!user) throw new NotFoundException(`User ${userId} not found`);
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
 
-    const isAllowedIfPrivate =
-      !post.user.profile.isPrivate ||
-      post.user.id === user.id ||
-      user.following.some((i) => i.id === post.user.id);
+    const isPrivateAndNotAuthor =
+      post.user.profile.isPrivate && post.user.id !== userId;
 
-    if (!isAllowedIfPrivate)
-      throw new BadRequestException(
-        'Not allowed to comment private post without following',
-      );
+    if (isPrivateAndNotAuthor) {
+      const isFollower = await this.userRepository.exists({
+        where: { id: userId, following: { id: post.user.id } },
+      });
+
+      if (!isFollower) {
+        throw new BadRequestException(
+          'Not allowed to comment private post without following',
+        );
+      }
+    }
 
     if (parentId) {
       if (!comment)
@@ -117,12 +122,12 @@ export class CommentsService {
   }
 
   async like(commentId: string, userId: string): Promise<CommentEntity> {
-    const [comment, user] = await Promise.all([
-      this.commentRepository.findOne({
-        where: { id: commentId },
-        relations: { likedByUsers: true },
-      }),
+    const [comment, user, isAlreadyLiked] = await Promise.all([
+      this.commentRepository.findOne({ where: { id: commentId } }),
       this.userRepository.findOneBy({ id: userId }),
+      this.commentRepository.exists({
+        where: { id: commentId, likedByUsers: { id: userId } },
+      }),
     ]);
 
     if (!comment) throw new NotFoundException('Comment not found');
@@ -130,13 +135,15 @@ export class CommentsService {
 
     if (!user) throw new NotFoundException('User not found');
 
-    const isAlreadyLiked = comment.likedByUsers.some((i) => i.id === userId);
+    const relationQuery = this.commentRepository
+      .createQueryBuilder()
+      .relation(CommentEntity, 'likedByUsers')
+      .of(commentId);
 
-    return await this.commentRepository.save({
-      ...comment,
-      likedByUsers: isAlreadyLiked
-        ? comment.likedByUsers.filter((i) => i.id !== userId)
-        : [...comment.likedByUsers, user],
-    });
+    await (isAlreadyLiked
+      ? relationQuery.remove(userId)
+      : relationQuery.add(userId));
+
+    return comment;
   }
 }
