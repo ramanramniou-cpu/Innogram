@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
-import { PaginationDto } from './dto/pagination.dto.js';
+import { PaginationDto } from '../common/dto/pagination.dto.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { EditPostDto } from './dto/edit-post.dto.js';
 
