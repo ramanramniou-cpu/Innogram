@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./nest": {
+      "types": "./dist/s3/s3.module.d.ts",
+      "import": "./dist/s3/s3.module.js"
     }
   },
   "scripts": {

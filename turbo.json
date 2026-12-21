@@ -5,6 +5,7 @@
       "outputs": [".next/**", "dist/**", "build/**"]
     },
     "dev": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

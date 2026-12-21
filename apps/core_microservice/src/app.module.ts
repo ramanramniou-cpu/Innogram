@@ -3,7 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import Joi from 'joi';
 import { createObserveModule } from '@nestjs/observe';
-import { GlobalS3Module } from '@innogram/shared';
+import { GlobalS3Module } from '@innogram/shared/nest';
 
 import { databaseConfig } from '@/database/database.config.js';
 
