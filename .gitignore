@@ -37,6 +37,8 @@ Thumbs.db
 logs/
 *.log
 
+.husky/_
+
 # Runtime data
 pids/
 *.pid
