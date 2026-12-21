@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import Joi from 'joi';
 import { createObserveModule } from '@nestjs/observe';
+import { GlobalS3Module } from '@innogram/shared';
 
 import { databaseConfig } from '@/database/database.config.js';
 
@@ -41,6 +42,18 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         autoLoadEntities: true,
       }),
     }),
+
+    GlobalS3Module.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        bucketName: config.getOrThrow<string>('S3_BUCKET_NAME'),
+        endpoint: config.getOrThrow<string>('S3_ENDPOINT'),
+        region: config.getOrThrow<string>('S3_REGION'),
+        accessKeyId: config.getOrThrow<string>('S3_ACCESS_KEY_ID'),
+        secretAccessKey: config.getOrThrow<string>('S3_SECRET_ACCESS_KEY'),
+      }),
+    }),
+
     ObserveModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

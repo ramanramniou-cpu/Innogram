@@ -6,13 +6,8 @@
     "skipLibCheck": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "moduleResolution": "node",
     "resolveJsonModule": true,
-    "baseUrl": ".",
     "paths": {
-      "@/shared/*": ["./packages/shared/*"],
       "@/types/*": ["./packages/types/*"]
     }
   }

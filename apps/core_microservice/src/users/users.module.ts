@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { S3Service } from '@/common/services/s3.service.js';
 import FollowRequestEntity from '@/followRequests/followRequest.entity.js';
 import PostEntity from '@/posts/post.entity.js';
 
@@ -15,7 +14,7 @@ import UserEntity from './user.entity.js';
     TypeOrmModule.forFeature([UserEntity, PostEntity, FollowRequestEntity]),
   ],
   controllers: [UsersController],
-  providers: [UsersService, S3Service],
+  providers: [UsersService],
   exports: [UsersService],
 })
 export class UsersModule {}

@@ -8,7 +8,7 @@ import { In, Repository } from 'typeorm';
 import lodash from 'lodash';
 
 import UserEntity from '@/users/user.entity.js';
-import { S3Service } from '@/common/services/s3.service.js';
+import { S3Service } from '@innogram/shared';
 
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { EditPostDto } from './dto/edit-post.dto.js';
@@ -47,7 +47,7 @@ export class PostsService {
 
     return await this.postRepository.save({
       content: body.content,
-      userId: user,
+      user,
       mediaFiles,
     });
   }
