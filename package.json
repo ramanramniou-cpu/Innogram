@@ -25,7 +25,8 @@
     "db:migration:create": "turbo run db:migration:create --filter=core_microservice",
     "db:migration:revert": "turbo run db:migration:revert --filter=core_microservice",
     "db:migration:show": "turbo run db:migration:show --filter=core_microservice",
-    "db:seed": "turbo run db:seed --filter=core_microservice"
+    "db:seed": "turbo run db:seed --filter=core_microservice",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@types/node": "^26.6.7",
@@ -34,7 +35,19 @@
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.2.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
     "turbo": "^2.11.13",
     "typescript": "^5.9.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "oxlint",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }
