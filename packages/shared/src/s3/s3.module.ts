@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import { BaseS3Service, S3Config } from "./s3.core.js";
 
-export const S3_CONFIG_OPTIONS = "S3_CONFIG_OPTIONS";
+const S3_CONFIG_OPTIONS = "S3_CONFIG_OPTIONS";
 
 @Injectable()
 export class S3Service extends BaseS3Service {
@@ -16,7 +16,7 @@ export class S3Service extends BaseS3Service {
   }
 }
 
-export interface S3ModuleAsyncOptions {
+interface S3ModuleAsyncOptions {
   imports?: any[];
   inject?: any[];
   useFactory: (...args: any[]) => Promise<S3Config> | S3Config;
