@@ -7,10 +7,10 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { PaginationDto } from '@/common/dto/pagination.dto.js';
+
 import { FollowRequestsService } from './followRequests.service.js';
 import { FollowRequestStatus } from './followRequest.entity.js';
-
-import { PaginationDto } from './dto/pagination.dto.js';
 
 @Controller('follow-requests')
 export class FollowRequestsController {

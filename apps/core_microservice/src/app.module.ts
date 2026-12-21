@@ -8,6 +8,7 @@ import { databaseConfig } from '@/database/database.config.js';
 
 import { PostsModule } from '@/posts/posts.module.js';
 import { UsersModule } from '@/users/users.module.js';
+import { CommentsModule } from '@/comments/comments.module.js';
 import { FollowRequestsModule } from '@/followRequests/followRequests.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -52,6 +53,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
     PostsModule,
     UsersModule,
+    CommentsModule,
     FollowRequestsModule,
   ],
   controllers: [],

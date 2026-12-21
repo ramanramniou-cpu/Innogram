@@ -12,6 +12,7 @@ import {
 
 import PostEntity from '../posts/post.entity.js';
 import FollowRequestEntity from '../followRequests/followRequest.entity.js';
+import CommentEntity from '../comments/comment.entity.js';
 
 class Profile {
   @Column({ type: 'text', nullable: true })
@@ -30,6 +31,8 @@ class Profile {
   avatar: string;
 }
 
+// TODO: mentions
+
 @Entity('users')
 class UserEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -44,13 +47,24 @@ class UserEntity {
   @Column(() => Profile)
   profile: Profile;
 
+  @OneToMany(() => CommentEntity, (comment) => comment.user)
+  comments: Relation<CommentEntity[]>;
+
   @ManyToMany(() => PostEntity, (post) => post.likedByUsers)
   @JoinTable({
     name: 'user_liked_posts',
-    joinColumn: { name: 'userId', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'postId', referencedColumnName: 'id' },
+    joinColumn: { name: 'user_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'post_id', referencedColumnName: 'id' },
   })
   likedPosts: Relation<PostEntity[]>;
+
+  @ManyToMany(() => CommentEntity, (comment) => comment.likedByUsers)
+  @JoinTable({
+    name: 'user_liked_comments',
+    joinColumn: { name: 'user_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'comment_id', referencedColumnName: 'id' },
+  })
+  likedComments: Relation<CommentEntity[]>;
 
   @ManyToMany(() => UserEntity, (user) => user.followers)
   @JoinTable({
