@@ -54,11 +54,10 @@ export class CommentsService {
         where: { id: userId, following: { id: post.user.id } },
       });
 
-      if (!isFollower) {
+      if (!isFollower)
         throw new BadRequestException(
           'Not allowed to comment private post without following',
         );
-      }
     }
 
     if (parentId) {
