@@ -1,27 +1,32 @@
-import { Injectable } from '@nestjs/common';
 import {
   S3Client,
   PutObjectCommand,
   PutObjectCommandOutput,
   DeleteObjectsCommandOutput,
   DeleteObjectsCommand,
-} from '@aws-sdk/client-s3';
-import { ConfigService } from '@nestjs/config';
+} from "@aws-sdk/client-s3";
 
-@Injectable()
-export class S3Service {
+export interface S3Config {
+  bucketName: string;
+  endpoint: string;
+  region: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+}
+
+export class BaseS3Service {
   private s3Client: S3Client;
   private bucketName: string;
 
-  constructor(private readonly config: ConfigService) {
-    this.bucketName = this.config.get<string>('S3_BUCKET_NAME')!;
+  constructor(config: S3Config) {
+    this.bucketName = config.bucketName;
 
     this.s3Client = new S3Client({
-      endpoint: this.config.get<string>('S3_ENDPOINT')!,
-      region: this.config.get<string>('S3_REGION')!,
+      endpoint: config.endpoint,
+      region: config.region,
       credentials: {
-        accessKeyId: this.config.get<string>('S3_ACCESS_KEY_ID')!,
-        secretAccessKey: this.config.get<string>('S3_SECRET_ACCESS_KEY')!,
+        accessKeyId: config.accessKeyId,
+        secretAccessKey: config.secretAccessKey,
       },
       forcePathStyle: true,
     });
