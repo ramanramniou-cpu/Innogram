@@ -5,10 +5,12 @@ export type RedisConfig = RedisOptions | string;
 export class RedisCore {
   public readonly client: Redis;
 
+  constructor(url: string);
+  constructor(options: RedisOptions);
+  constructor(config: RedisConfig);
   constructor(config: RedisConfig) {
     // Initialize the Redis client (supports either a connection URL string or an options object)
-    this.client =
-      typeof config === 'string' ? new Redis(config) : new Redis(config);
+    this.client = new Redis(config as RedisOptions);
 
     // Fired when a network connection is established with the Redis server
     this.client.on('connect', () => {

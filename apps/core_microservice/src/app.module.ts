@@ -14,6 +14,8 @@ import { FollowRequestsModule } from '@/followRequests/followRequests.module.js'
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
+// TODO: to use `compression`
+
 @Module({
   imports: [
     ConfigModule.forRoot({
