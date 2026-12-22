@@ -1,1 +1,3 @@
-export * from "./s3/s3.core.js";
+export * from './s3/s3.core.js';
+export * from './redis/redis.core.js';
+export * from './rabbitmq/rabbitmq.core.js';
