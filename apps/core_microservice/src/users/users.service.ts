@@ -170,6 +170,7 @@ export class UsersService {
         receivedFollowRequests: true,
         comments: true,
         likedComments: true,
+        account: true,
       },
     });
   }
