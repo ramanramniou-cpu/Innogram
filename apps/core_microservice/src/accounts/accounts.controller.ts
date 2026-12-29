@@ -13,6 +13,9 @@ import { CreateAccountDto } from './dto/create-account.dto.js';
 
 import { AccountsService } from './accounts.service.js';
 
+//  TODO: add 'x-internal-api-key': process.env.INTERNAL_API_KEY
+// It is used only from auth_microservice - so basic validationrules are there.
+
 @Controller('accounts')
 export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
