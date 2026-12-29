@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 
 import { rmq } from '@/config/infra.js';
 import { CoreClient } from '@/clients/core.client.js';

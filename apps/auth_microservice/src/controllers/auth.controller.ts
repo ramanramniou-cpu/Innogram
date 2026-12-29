@@ -3,7 +3,10 @@ import { Request, Response } from 'express';
 import { AuthService } from '@/services/auth.service.js';
 
 import { handleCatchError } from '@/utils/common.js';
-import { REFRESH_COOKIE_OPTIONS } from '@/constants/common.js';
+import {
+  BASE_COOKIE_OPTIONS,
+  REFRESH_COOKIE_OPTIONS,
+} from '@/constants/common.js';
 
 export class AuthController {
   constructor(private readonly authService = new AuthService()) {}
@@ -59,7 +62,7 @@ export class AuthController {
 
       await this.authService.signOut(refreshToken);
 
-      res.clearCookie('refreshToken', REFRESH_COOKIE_OPTIONS);
+      res.clearCookie('refreshToken', BASE_COOKIE_OPTIONS);
       res.json({ message: 'Signed out successfully' });
     } catch (error: any) {
       const { status, message } = handleCatchError(error);

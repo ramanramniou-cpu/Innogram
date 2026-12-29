@@ -8,7 +8,7 @@ import helmet from 'helmet';
 
 import { authRoutes } from '@/routes/auth.js';
 
-import { initInfra, closeInfra, redis, rmq } from '@/config/infra.js';
+import { initInfra, closeInfra } from '@/config/infra.js';
 
 const app = express();
 
@@ -25,17 +25,8 @@ app.use(cookieParser());
 
 app.use('/api/auth', authRoutes);
 
-app.get('/health', async (_req, res) => {
-  const isRedisOk = await redis.ping();
-  const isRmqOk = rmq.isConnected;
-  const isHealthy = isRedisOk && isRmqOk;
-
-  res.status(isHealthy ? 200 : 503).json({
-    status: isHealthy ? 'OK' : 'DEGRADED',
-    service: 'auth-microservice',
-    redis: isRedisOk,
-    rabbitmq: isRmqOk,
-  });
+app.get('/health', (_req, res) => {
+  res.json({ status: 'OK', service: 'auth-microservice' });
 });
 
 const bootstrap = async () => {
