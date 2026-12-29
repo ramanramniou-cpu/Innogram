@@ -1,14 +1,14 @@
+import '@/config/env.config.js';
+
+import 'reflect-metadata';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 
-import { authRoutes } from './routes/auth.js';
+import { authRoutes } from '@/routes/auth.js';
 
-import { loadEnvironment } from './config/env.config.js';
-import { initInfra, closeInfra } from './config/infra.js';
-
-loadEnvironment();
+import { initInfra, closeInfra, redis, rmq } from '@/config/infra.js';
 
 const app = express();
 
@@ -26,7 +26,16 @@ app.use(cookieParser());
 app.use('/api/auth', authRoutes);
 
 app.get('/health', async (_req, res) => {
-  res.json({ status: 'OK', service: 'auth-microservice' });
+  const isRedisOk = await redis.ping();
+  const isRmqOk = rmq.isConnected;
+  const isHealthy = isRedisOk && isRmqOk;
+
+  res.status(isHealthy ? 200 : 503).json({
+    status: isHealthy ? 'OK' : 'DEGRADED',
+    service: 'auth-microservice',
+    redis: isRedisOk,
+    rabbitmq: isRmqOk,
+  });
 });
 
 const bootstrap = async () => {
