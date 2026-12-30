@@ -8,11 +8,13 @@ import {
   ManyToMany,
   JoinTable,
   type Relation,
+  OneToOne,
 } from 'typeorm';
 
 import PostEntity from '../posts/post.entity.js';
 import FollowRequestEntity from '../followRequests/followRequest.entity.js';
 import CommentEntity from '../comments/comment.entity.js';
+import AccountEntity from '../accounts/account.entity.js';
 
 class Profile {
   @Column({ type: 'text', nullable: true })
@@ -46,6 +48,9 @@ class UserEntity {
 
   @Column(() => Profile)
   profile: Profile;
+
+  @OneToOne(() => AccountEntity, (account) => account.user)
+  account: Relation<AccountEntity>;
 
   @OneToMany(() => CommentEntity, (comment) => comment.user)
   comments: Relation<CommentEntity[]>;
