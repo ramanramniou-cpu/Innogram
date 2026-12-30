@@ -9,6 +9,9 @@ import { ChangePasswordDto, SignInDto, SignUpDto } from '@/dto/auth.dto.js';
 const router = Router();
 const authController = new AuthController();
 
+router.get('/google', authController.googleRedirect);
+router.get('/google/callback', authController.googleCallback);
+
 router.post('/sign-up', validateDto(SignUpDto), authController.signUp);
 router.post('/sign-in', validateDto(SignInDto), authController.signIn);
 
