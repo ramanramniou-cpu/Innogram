@@ -1,18 +1,25 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
 
-import { redis, rmq } from '../config/infra.js';
+import { AuthController } from '@/controllers/auth.controller.js';
+
+import { authGuard } from '@/middlewares/auth-guard.middleware.js';
+import { validateDto } from '@/middlewares/validate-dto.middleware.js';
+import { ChangePasswordDto, SignInDto, SignUpDto } from '@/dto/auth.dto.js';
 
 const router = Router();
+const authController = new AuthController();
 
-// Login Route (Email / Password Auth)
-router.post('/login', async (req: Request, res: Response) => {
-  const { body } = req;
+router.post('/sign-up', validateDto(SignUpDto), authController.signUp);
+router.post('/sign-in', validateDto(SignInDto), authController.signIn);
 
-  // TODO: remove it after realization (just for TEST)
-  await redis.set(`last_event:${body.userId}`, body, 3600);
-  await rmq.publish('user.events', body);
+router.post('/refresh', authController.refresh);
+router.post('/sign-out', authController.signOut);
 
-  return res.json({ message: 'Successfully logged in' });
-});
+router.post(
+  '/change-password',
+  authGuard,
+  validateDto(ChangePasswordDto),
+  authController.changePassword,
+);
 
 export const authRoutes = router;
