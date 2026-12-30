@@ -68,8 +68,6 @@ export class TokenService {
     const pattern = `refresh_token:${accountId}:*`;
     const keys = await redis.client.keys(pattern);
 
-    console.log(keys);
-
     if (keys.length > 0) {
       await redis.client.del(...keys);
     }

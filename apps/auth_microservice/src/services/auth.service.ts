@@ -26,8 +26,8 @@ export class AuthService {
   async signUp(
     dto: SignUpDto,
   ): Promise<{ accountId: string; tokens: AuthTokens }> {
-    const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
-    const { password: __password, ...profileData } = dto;
+    const { password, ...profileData } = dto;
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const createdAccount = await this.coreClient.createAccount({
       ...profileData,
