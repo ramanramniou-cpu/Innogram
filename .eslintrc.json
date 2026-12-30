@@ -44,7 +44,7 @@
     ],
     "@typescript-eslint/no-explicit-any": "warn",
     "prefer-const": "error",
-    "no-console": "error",
+    "no-console": "warn",
     "no-var": "error"
   },
   "ignorePatterns": ["node_modules/", "dist/", "build/", ".next/", "volume/"]

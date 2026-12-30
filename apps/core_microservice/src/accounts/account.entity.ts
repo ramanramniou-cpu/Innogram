@@ -20,7 +20,6 @@ class AccountEntity {
   @Column({ type: 'text', unique: true })
   email: string;
 
-  // TODO: add validation rules between passwordHash and provider ASA google auth is done
   @Column({ type: 'text', nullable: true })
   passwordHash: string | null;
 

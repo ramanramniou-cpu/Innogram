@@ -23,7 +23,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-app.use('/api/auth', authRoutes);
+app.use('/auth', authRoutes);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'OK', service: 'auth-microservice' });

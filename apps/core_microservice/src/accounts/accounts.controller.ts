@@ -34,7 +34,7 @@ export class AccountsController {
   }
 
   @Get('/by-email')
-  getByEmail(@Query('email') email: string) {
-    return this.accountsService.getByEmail(email);
+  getByEmail(@Query('email') email: string, @Query('noThrow') noThrow: string) {
+    return this.accountsService.getByEmail(email, noThrow);
   }
 }

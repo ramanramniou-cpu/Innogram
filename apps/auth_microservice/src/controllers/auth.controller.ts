@@ -84,4 +84,28 @@ export class AuthController {
       res.status(status || 400).json({ message });
     }
   };
+
+  googleRedirect = (_req: Request, res: Response): void => {
+    const url = this.authService.getGoogleAuthUrl();
+    res.redirect(url);
+  };
+
+  googleCallback = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const code = req.query.code as string | undefined;
+
+      if (!code) {
+        res.status(400).json({ message: 'Authorization code is missing' });
+        return;
+      }
+
+      const { tokens } = await this.authService.handleGoogleCallback(code);
+
+      res.cookie('refreshToken', tokens.refreshToken, REFRESH_COOKIE_OPTIONS);
+      res.redirect(`${process.env.CLIENT_URL}/auth/google/success`);
+    } catch (error: any) {
+      const { status, message } = handleCatchError(error);
+      res.status(status || 401).json({ message });
+    }
+  };
 }
