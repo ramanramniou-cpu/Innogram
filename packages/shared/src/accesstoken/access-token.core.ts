@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 
 export interface AccessTokenPayload {
   accountId: string;
+  userId: string;
   email: string;
 }
 
