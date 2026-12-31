@@ -20,7 +20,7 @@ export class FollowRequestsController {
   constructor(private readonly followRequestsService: FollowRequestsService) {}
 
   @Auth()
-  @Get('/sent/:followerId')
+  @Get('/sent')
   async getSentFollowRequests(
     @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
     @Query() paginationDto: PaginationDto,

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -69,7 +70,7 @@ export class FollowRequestsService {
 
     if (!request) throw new NotFoundException(`Request was not found`);
     if (!checkOwner(request))
-      throw new BadRequestException(
+      throw new ForbiddenException(
         'No access to change status of non your requests',
       );
 
@@ -135,7 +136,7 @@ export class FollowRequestsService {
 
     if (!request) throw new NotFoundException(`Request was not found`);
     if (request.followingId !== currentUserId)
-      throw new BadRequestException('No access to accept request not for you');
+      throw new ForbiddenException('No access to accept request not for you');
 
     if (request.status !== FollowRequestStatus.PENDING)
       throw new BadRequestException('Status must be `PENDING` to change');

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -85,9 +86,7 @@ export class CommentsService {
 
     if (!comment) throw new NotFoundException('Comment not found');
     if (comment.userId !== currentUserId)
-      throw new BadRequestException(
-        'No access to edit comment of another user',
-      );
+      throw new ForbiddenException('No access to edit comment of another user');
     if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
 
     return await this.commentRepository.save({ ...comment, text });
@@ -122,7 +121,7 @@ export class CommentsService {
 
     if (!comment) throw new NotFoundException('Comment not found');
     if (comment.userId !== currentUserId)
-      throw new BadRequestException(
+      throw new ForbiddenException(
         'No access to delete comment of another user',
       );
     if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
