@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 
+import { AccessTokenPayload } from '@innogram/shared';
 import { TokenService } from '@/services/token.service.js';
-import { AccessTokenPayload } from '@/types/auth.types.js';
 
 declare module 'express' {
   interface Request {
@@ -16,14 +16,12 @@ export const authGuard = (
   res: Response,
   next: NextFunction,
 ): void => {
-  const authHeader = req.headers.authorization;
+  const token = tokenService.extractTokenFromHeader(req.headers.authorization);
 
-  if (!authHeader?.startsWith('Bearer ')) {
+  if (!token) {
     res.status(401).json({ message: 'Unauthorized' });
     return;
   }
-
-  const token = authHeader.split(' ')[1];
 
   try {
     req.account = tokenService.verifyAccessToken(token);

@@ -37,6 +37,7 @@ export class AuthService {
     const tokens = await this.tokenService.generateTokens({
       accountId: createdAccount.id,
       email: createdAccount.email,
+      userId: createdAccount.userId,
     });
 
     await rmq.publish(ACCOUNT_REGISTERED_QUEUE, {
@@ -67,6 +68,7 @@ export class AuthService {
     const tokens = await this.tokenService.generateTokens({
       accountId: account.id,
       email: account.email,
+      userId: account.userId,
     });
 
     return { accountId: account.id, tokens };
@@ -99,6 +101,7 @@ export class AuthService {
     const tokens = await this.tokenService.generateTokens({
       accountId: account.id,
       email: account.email,
+      userId: account.userId,
     });
 
     return { accountId, tokens };
@@ -112,6 +115,7 @@ export class AuthService {
     return this.tokenService.generateTokens({
       accountId: payload.accountId,
       email: payload.email,
+      userId: payload.userId,
     });
   }
 
@@ -168,6 +172,7 @@ export class AuthService {
     const tokens = await this.tokenService.generateTokens({
       accountId: account.id,
       email: account.email,
+      userId: account.userId,
     });
 
     return { accountId: account.id, tokens };

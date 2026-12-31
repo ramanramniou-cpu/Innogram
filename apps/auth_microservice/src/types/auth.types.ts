@@ -16,6 +16,7 @@ export interface SignInDto {
 
 export interface AccountRecord {
   id: string;
+  userId: string;
   email: string;
   passwordHash: string;
   username: string;

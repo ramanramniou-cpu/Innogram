@@ -1,13 +1,10 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 
-import { redis } from '@/config/infra.js';
-import {
-  AccessTokenPayload,
-  AuthTokens,
-  RefreshTokenPayload,
-} from '@/types/auth.types.js';
+import { AccessTokenCore, AccessTokenPayload } from '@innogram/shared';
 
+import { redis } from '@/config/infra.js';
+import { AuthTokens, RefreshTokenPayload } from '@/types/auth.types.js';
 import {
   ACCESS_SECRET,
   ACCESS_TTL_SECONDS,
@@ -15,7 +12,11 @@ import {
   REFRESH_TTL_SECONDS,
 } from '@/constants/common.js';
 
-export class TokenService {
+export class TokenService extends AccessTokenCore {
+  constructor() {
+    super(ACCESS_SECRET);
+  }
+
   private getRedisKey(
     accountId: string,
     sessionId: string,
@@ -28,13 +29,22 @@ export class TokenService {
     const sessionId = crypto.randomUUID();
 
     const accessToken = jwt.sign(
-      { accountId: account.accountId, email: account.email },
-      ACCESS_SECRET,
+      {
+        accountId: account.accountId,
+        email: account.email,
+        userId: account.userId,
+      },
+      this.accessSecret,
       { expiresIn: ACCESS_TTL_SECONDS },
     );
 
     const refreshToken = jwt.sign(
-      { accountId: account.accountId, sessionId, email: account.email },
+      {
+        accountId: account.accountId,
+        sessionId,
+        email: account.email,
+        userId: account.userId,
+      },
       REFRESH_SECRET,
       { expiresIn: REFRESH_TTL_SECONDS },
     );
@@ -43,10 +53,6 @@ export class TokenService {
     await redis.set(key, refreshToken, REFRESH_TTL_SECONDS);
 
     return { accessToken, refreshToken };
-  }
-
-  verifyAccessToken(token: string): AccessTokenPayload {
-    return jwt.verify(token, ACCESS_SECRET) as AccessTokenPayload;
   }
 
   async verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
