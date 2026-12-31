@@ -4,6 +4,9 @@ import { AccountRecord } from '@/types/auth.types.js';
 const coreApi = axios.create({
   baseURL: process.env.CORE_SERVICE_URL || '',
   timeout: 5000,
+  headers: {
+    ['x-internal-api-key']: process.env.INTERNAL_API_KEY,
+  },
 });
 
 export class CoreClient {

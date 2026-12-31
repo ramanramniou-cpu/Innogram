@@ -3,7 +3,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import Joi from 'joi';
 import { createObserveModule } from '@nestjs/observe';
+
 import { GlobalS3Module } from '@innogram/shared/nest';
+import { AccessTokenModule } from '@innogram/shared/nest';
 
 import { databaseConfig } from '@/database/database.config.js';
 
@@ -16,6 +18,7 @@ import { AccountsModule } from '@/accounts/accounts.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 // TODO: to use `compression`
+// TODO: consider ADMIN role
 
 @Module({
   imports: [
@@ -30,6 +33,14 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         POSTGRES_DB: Joi.string().required(),
         OBSERVE_MODULE_APP_KEY: Joi.string().required(),
         OBSERVE_MODULE_APP_SECRET: Joi.string().required(),
+      }),
+    }),
+
+    AccessTokenModule.forRootAsync({
+      isGlobal: true,
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        secret: configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
       }),
     }),
 
