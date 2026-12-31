@@ -10,6 +10,9 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
+import { Auth } from '@/common/decorators/auth.decorator.js';
+
 import { PaginationDto } from '@/common/dto/pagination.dto.js';
 
 import { CommentsService } from './comments.service.js';
@@ -28,29 +31,40 @@ export class CommentsController {
     return this.commentsService.find(postId, paginationDto);
   }
 
+  @Auth()
   @Delete(':commentId')
-  async delete(@Param('commentId', ParseUUIDPipe) commentId: string) {
-    return this.commentsService.delete(commentId);
+  async delete(
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
+  ) {
+    return this.commentsService.delete(commentId, currentUserId);
   }
 
-  @Patch(':commentId/like-by/:userId')
+  @Auth()
+  @Patch(':commentId/like')
   async like(
     @Param('commentId', ParseUUIDPipe) commentId: string,
-    @Param('userId', ParseUUIDPipe) userId: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
   ) {
-    return this.commentsService.like(commentId, userId);
+    return this.commentsService.like(commentId, currentUserId);
   }
 
+  @Auth()
   @Patch(':commentId')
   async edit(
     @Param('commentId', ParseUUIDPipe) commentId: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
     @Body() body: EditCommentDto,
   ) {
-    return this.commentsService.edit(commentId, body);
+    return this.commentsService.edit(commentId, body, currentUserId);
   }
 
+  @Auth()
   @Post()
-  async create(@Body() body: CreateCommentDto) {
-    return this.commentsService.create(body);
+  async create(
+    @Body() body: CreateCommentDto,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
+  ) {
+    return this.commentsService.create(body, currentUserId);
   }
 }

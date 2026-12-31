@@ -26,15 +26,16 @@ export class CommentsService {
     private readonly commentRepository: Repository<CommentEntity>,
   ) {}
 
-  // TODO: for `like/edit/delete` methods check if user has access to run them (ASA auth_microservice is done)
-
   // TODO: check other services to get rid of redundant relations and check with `.exists()`
 
-  async create(body: CreateCommentDto): Promise<CommentEntity> {
-    const { userId, postId, parentId } = body;
+  async create(
+    body: CreateCommentDto,
+    currentUserId: string,
+  ): Promise<CommentEntity> {
+    const { postId, parentId } = body;
 
     const [user, post, comment] = await Promise.all([
-      this.userRepository.findOne({ where: { id: userId } }),
+      this.userRepository.findOne({ where: { id: currentUserId } }),
 
       this.postRepository.findOne({
         where: { id: postId },
@@ -43,15 +44,15 @@ export class CommentsService {
       parentId && this.commentRepository.findOneBy({ id: parentId }),
     ]);
 
-    if (!user) throw new NotFoundException(`User ${userId} not found`);
+    if (!user) throw new NotFoundException(`User ${currentUserId} not found`);
     if (!post) throw new NotFoundException(`Post ${postId} not found`);
 
     const isPrivateAndNotAuthor =
-      post.user.profile.isPrivate && post.user.id !== userId;
+      post.user.profile.isPrivate && post.user.id !== currentUserId;
 
     if (isPrivateAndNotAuthor) {
       const isFollower = await this.userRepository.exists({
-        where: { id: userId, following: { id: post.user.id } },
+        where: { id: currentUserId, following: { id: post.user.id } },
       });
 
       if (!isFollower)
@@ -78,10 +79,15 @@ export class CommentsService {
   async edit(
     commentId: string,
     { text }: EditCommentDto,
+    currentUserId: string,
   ): Promise<CommentEntity> {
     const comment = await this.commentRepository.findOneBy({ id: commentId });
 
     if (!comment) throw new NotFoundException('Comment not found');
+    if (comment.userId !== currentUserId)
+      throw new BadRequestException(
+        'No access to edit comment of another user',
+      );
     if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
 
     return await this.commentRepository.save({ ...comment, text });
@@ -108,10 +114,17 @@ export class CommentsService {
     }));
   }
 
-  async delete(commentId: string): Promise<CommentEntity> {
+  async delete(
+    commentId: string,
+    currentUserId: string,
+  ): Promise<CommentEntity> {
     const comment = await this.commentRepository.findOneBy({ id: commentId });
 
     if (!comment) throw new NotFoundException('Comment not found');
+    if (comment.userId !== currentUserId)
+      throw new BadRequestException(
+        'No access to delete comment of another user',
+      );
     if (comment.isDeleted) throw new BadRequestException('Comment is deleted');
 
     return await this.commentRepository.save({

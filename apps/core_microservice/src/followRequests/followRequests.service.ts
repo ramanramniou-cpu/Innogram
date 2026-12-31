@@ -61,12 +61,17 @@ export class FollowRequestsService {
   async changeRequestStatus(
     requestId: string,
     status: FollowRequestStatus,
+    checkOwner: (i: FollowRequestEntity) => boolean,
   ): Promise<FollowRequestEntity> {
     const request = await this.followRequestRepository.findOne({
       where: { id: requestId },
     });
 
     if (!request) throw new NotFoundException(`Request was not found`);
+    if (!checkOwner(request))
+      throw new BadRequestException(
+        'No access to change status of non your requests',
+      );
 
     if (request.status !== FollowRequestStatus.PENDING)
       throw new BadRequestException('Status must be `PENDING` to change');
@@ -120,12 +125,17 @@ export class FollowRequestsService {
     });
   }
 
-  async acceptFollowRequest(requestId: string): Promise<FollowRequestEntity> {
+  async acceptFollowRequest(
+    requestId: string,
+    currentUserId: string,
+  ): Promise<FollowRequestEntity> {
     const request = await this.followRequestRepository.findOne({
       where: { id: requestId },
     });
 
     if (!request) throw new NotFoundException(`Request was not found`);
+    if (request.followingId !== currentUserId)
+      throw new BadRequestException('No access to accept request not for you');
 
     if (request.status !== FollowRequestStatus.PENDING)
       throw new BadRequestException('Status must be `PENDING` to change');

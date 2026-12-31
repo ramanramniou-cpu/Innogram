@@ -5,14 +5,14 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  Post,
-  Put,
   Query,
 } from '@nestjs/common';
 
+import { Auth } from '@/common/decorators/auth.decorator.js';
+import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
+
 import { PaginationDto } from '@/common/dto/pagination.dto.js';
 
-import { CreateUserDto } from './dto/create-user.dto.js';
 import { EditUserDto } from './dto/edit-user.dto.js';
 
 import { UsersService } from './users.service.js';
@@ -42,40 +42,39 @@ export class UsersController {
     return this.usersService.findFollowings({ userId, ...paginationDto });
   }
 
-  @Patch('/:userId/like/posts/:postId')
+  @Auth()
+  @Patch('/like/:postId')
   like(
-    @Param('userId', ParseUUIDPipe) userId: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
     @Param('postId', ParseUUIDPipe) postId: string,
   ) {
-    return this.usersService.like(userId, postId);
+    return this.usersService.like(currentUserId, postId);
   }
 
-  @Patch('/:followerId/follow/:followingId')
+  @Auth()
+  @Patch('/follow/:followingId')
   follow(
-    @Param('followerId', ParseUUIDPipe) followerId: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
     @Param('followingId', ParseUUIDPipe) followingId: string,
   ) {
-    return this.usersService.follow(followerId, followingId);
+    return this.usersService.follow(currentUserId, followingId);
   }
 
-  @Patch('/:targetUserId/remove-follower/:followerId')
+  @Auth()
+  @Patch('/remove-follower/:followerId')
   removeFollower(
-    @Param('targetUserId', ParseUUIDPipe) targetUserId: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
     @Param('followerId', ParseUUIDPipe) followerId: string,
   ) {
-    return this.usersService.removeFollower(targetUserId, followerId);
+    return this.usersService.removeFollower(currentUserId, followerId);
   }
 
-  @Post()
-  create(@Body() body: CreateUserDto) {
-    return this.usersService.create(body);
-  }
-
-  @Patch(':userId')
+  @Auth()
+  @Patch('')
   edit(
-    @Param('userId', ParseUUIDPipe) userId: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
     @Body() body: EditUserDto,
   ) {
-    return this.usersService.edit(userId, body);
+    return this.usersService.edit(currentUserId, body);
   }
 }

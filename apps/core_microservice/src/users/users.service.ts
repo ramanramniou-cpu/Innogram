@@ -12,7 +12,6 @@ import PostEntity from '@/posts/post.entity.js';
 
 import { PaginationDto } from '@/common/dto/pagination.dto.js';
 
-import { CreateUserDto } from './dto/create-user.dto.js';
 import { EditUserDto } from './dto/edit-user.dto.js';
 
 import UserEntity from './user.entity.js';
@@ -25,19 +24,6 @@ export class UsersService {
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
   ) {}
-
-  async create(body: CreateUserDto): Promise<UserEntity> {
-    const { username } = body;
-
-    const isUsernameExists = await this.userRepository.findOne({
-      where: { username },
-    });
-
-    if (isUsernameExists)
-      throw new ConflictException('Username is already taken');
-
-    return await this.userRepository.save({ username });
-  }
 
   async edit(userId: string, body: EditUserDto): Promise<UserEntity> {
     const user = await this.userRepository.findOneBy({ id: userId });

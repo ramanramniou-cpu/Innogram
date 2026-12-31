@@ -14,6 +14,9 @@ import {
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
+import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
+import { Auth } from '@/common/decorators/auth.decorator.js';
+
 import { PaginationDto } from '../common/dto/pagination.dto.js';
 import { CreatePostDto } from './dto/create-post.dto.js';
 import { EditPostDto } from './dto/edit-post.dto.js';
@@ -42,25 +45,36 @@ export class PostsController {
     return this.postsService.find({ ...paginationDto, userId });
   }
 
+  @Auth()
   @Delete(':id')
-  delete(@Param('id', ParseUUIDPipe) id: string) {
-    return this.postsService.delete(id);
+  delete(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
+  ) {
+    return this.postsService.delete(id, currentUserId);
   }
 
+  @Auth()
   @Patch('/archive/:id')
-  archive(@Param('id', ParseUUIDPipe) id: string) {
-    return this.postsService.archive(id);
+  archive(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
+  ) {
+    return this.postsService.archive(id, currentUserId);
   }
 
+  @Auth()
   @Post()
   @UseInterceptors(FilesInterceptor('files', filesLimit))
   create(
     @UploadedFiles(getPostParseFilePipe()) files: Express.Multer.File[],
     @Body() body: CreatePostDto,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
   ) {
-    return this.postsService.create(body, files);
+    return this.postsService.create(body, files, currentUserId);
   }
 
+  @Auth()
   @Put(':id')
   @UseInterceptors(FilesInterceptor('files', filesLimit))
   edit(
@@ -68,7 +82,8 @@ export class PostsController {
     @UploadedFiles(getPostParseFilePipe({ fileIsRequired: false }))
     files: Express.Multer.File[],
     @Body() body: EditPostDto,
+    @CurrentUser('userId', ParseUUIDPipe) currentUserId: string,
   ) {
-    return this.postsService.edit(body, files, id);
+    return this.postsService.edit(body, files, id, currentUserId);
   }
 }

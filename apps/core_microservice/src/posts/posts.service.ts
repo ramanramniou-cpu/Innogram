@@ -30,10 +30,11 @@ export class PostsService {
   async create(
     body: CreatePostDto,
     files: Express.Multer.File[],
+    currentUserId: string,
   ): Promise<PostEntity> {
-    const user = await this.userRepository.findOneBy({ id: body.userId });
+    const user = await this.userRepository.findOneBy({ id: currentUserId });
 
-    if (!user) throw new NotFoundException(`User ${body.userId} not found`);
+    if (!user) throw new NotFoundException(`User ${currentUserId} not found`);
 
     const mediaFiles = await Promise.all(
       files.map(async (file) => {
@@ -56,10 +57,13 @@ export class PostsService {
     body: EditPostDto,
     files: Express.Multer.File[],
     id: string,
+    currentUserId: string,
   ): Promise<PostEntity> {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
+    if (post.user.id !== currentUserId)
+      throw new BadRequestException('No access to edit post of another user');
 
     const isFilesNumberExceeded =
       lodash.size(post.mediaFiles) -
@@ -160,10 +164,12 @@ export class PostsService {
     }));
   }
 
-  async delete(id: string): Promise<PostEntity> {
+  async delete(id: string, currentUserId: string): Promise<PostEntity> {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
+    if (post.user.id !== currentUserId)
+      throw new BadRequestException('No access to delete post of another user');
 
     const response = await Promise.all([
       this.postRepository.save({ ...post, isDeleted: true }),
@@ -173,10 +179,14 @@ export class PostsService {
     return response[0];
   }
 
-  async archive(id: string): Promise<PostEntity> {
+  async archive(id: string, currentUserId: string): Promise<PostEntity> {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) throw new NotFoundException(`Post ${id} not found`);
+    if (post.user.id !== currentUserId)
+      throw new BadRequestException(
+        'No access to archive post of another user',
+      );
 
     return await this.postRepository.save({
       ...post,
